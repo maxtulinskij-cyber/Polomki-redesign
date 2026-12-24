@@ -133,6 +133,9 @@ button{cursor:pointer}
               <button class="filter active" data-filter="all">Все</button>
               <button class="filter" data-filter="open">Открытые</button>
               <button class="filter" data-filter="done">Закрытые</button>
+              <button class="filter"
+
+data-filter="trash">Корзина</button>
             </div>
           </div>
           <div id="bossList"><div class="empty">Загрузка заявок…</div></div>
@@ -235,7 +238,7 @@ function renderBoss(){
   $('openCount').textContent=open;
   $('doneCount').textContent=done;
   $('allCount').textContent=rows.length;
-  const filtered=rows.filter(x=>activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done));
+  const filtered=rows.filter(x=>activeFilter==='trash'?!!x.deleted:!x.deleted&&(activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done)));
   const list=$('bossList');
   list.replaceChildren();
   if(!filtered.length){
@@ -249,29 +252,78 @@ function renderBoss(){
     info.append(node('div',item.problem||'Без описания','request-problem'));
     info.append(node('div',formatDate(item.created_at),'request-date'));
     const actions=node('div','','request-actions');
-    actions.append(node('span',item.done?'Выполнено':'Ожидает','status'+(item.done?' done':'')));
-    const button=node('button',item.done?'Вернуть в работу':'Отметить готовой','smallbtn');
-    button.type='button';
-    button.onclick=()=>changeStatus(item);
-    actions.append(button);
+    if(activeFilter==='trash'){
+  actions.append(node('span','В корзине','status'));
+  const restore=node('button','Восстановить','smallbtn');
+  restore.type='button';
+  restore.onclick=()=>setDeleted(item,false);
+  const remove=node('button','Удалить навсегда','smallbtn');
+  remove.type='button';
+  remove.onclick=()=>deleteForever(item);
+  actions.append(restore,remove);
+}else{
+  actions.append(node('span',item.done?'Выполнено':'Ожидает','status'+(item.done?' done':'')));
+  const button=node('button',item.done?'Вернуть в работу':'Отметить готовой','smallbtn');
+  button.type='button';
+  button.onclick=()=>changeStatus(item);
+  actions.append(button);
+  if(item.done){
+    const trash=node('button','В корзину','smallbtn');
+    trash.type='button';
+    trash.onclick=()=>setDeleted(item,true);
+    actions.append(trash);
+  }
+    }
     row.append(info,actions);
     list.append(row);
   });
 }
+async function setDeleted(item,deleted){
+  if(!item.done){
+    say('В корзину можно отправить только выполненную заявку');
+    return;
+  }
+  const {error}=await db.from('polomki')
+    .update({deleted}).eq('id',item.id);
+  if(error){
+    say('Ошибка: '+error.message);
+    return;
+  }
+  say(deleted?'Заявка перемещена в корзину':'Заявка восстановлена');
+  await loadRows();
+}
+
+async function deleteForever(item){
+  if(!confirm('Удалить заявку навсегда? Восстановить её будет нельзя.'))return;
+  const {error}=await db.from('polomki')
+    .delete().eq('id',item.id);
+  if(error){
+    say('Ошибка удаления: '+error.message);
+    return;
+  }
+  say('Заявка удалена навсегда');
+  await loadRows();
+}
+
 async function changeStatus(item){
-  const {error}=await db.from('polomki').update({done:!item.done}).eq('id',item.id);
-  if(error){say('Не удалось изменить статус: '+error.message);return}
+  const {error}=await db.from('polomki')
+    .update({done:!item.done}).eq('id',item.id);
+  if(error){
+    say('Не удалось изменить статус: '+error.message);
+    return;
+  }
   say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
   await loadRows();
 }
 function renderDriver(){
   const list=$('driverRecent');
   list.replaceChildren();
-  if(!rows.length){
+  const visible=rows.filter(x=>!x.deleted);
+  if(!visible.length){
     list.append(node('div','Заявок пока нет','empty'));
     return;
   }
-  rows.slice(0,8).forEach(item=>{
+  visible.slice(0,8).forEach(item=>{
     const wrap=node('div','','recent-item');
     const top=node('div','','recent-top');
     top.append(node('span',item.car||'Автомобиль'));
