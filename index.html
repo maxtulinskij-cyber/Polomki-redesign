@@ -1,53 +1,373 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Поломки машин</title><link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22%D0%9F%D0%BE%D0%BB%D0%BE%D0%BC%D0%BA%D0%B8%20%D0%BC%D0%B0%D1%88%D0%B8%D0%BD%22%2C%20%22short_name%22%3A%20%22%D0%9F%D0%BE%D0%BB%D0%BE%D0%BC%D0%BA%D0%B8%22%2C%20%22start_url%22%3A%20%22https%3A//maxtulinskij-cyber.github.io/Polomki/%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%2314263a%22%2C%20%22theme_color%22%3A%20%22%2314263a%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAQf0lEQVR4nO3da4wcVXYH8HPurarump6e6RnP2J6xDRg8trEN2MDycAwmhqwJ2UhL2JUQKIJsZEWKNiRsJEJWGyn5kIj9tFJAy6JlrY0IkXA2CxEiLIoI9uDHLgEbQnj5RbCNPbbn1fPo7qq69558aHvws7unq7qrZub8Po6tdtv19z33Vfdi1/L1wFi9RNxfgM1sHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhcIBYqFwgFgoHCAWCgeIhWLF/QXmLmUQCJQBIgA8%2B1MCIUAiAIIlKM7vVxsOUFMZAqXRENgWLZ0XCIRblxa7WrWhMwmSSEdG7PePOVrjF8O2NiAE2IIQK39wbDhATRJoVAbaXXP9VaVNK4prer2VC3xLUtomSwCdbWsQIdDgKSwGYv9JZ%2B%2BR1Fv73U8GnAlP2DKJbRLyMb%2BNFmg0BKt7/AfWja%2B/prh0nkpZpAmURoKvonMuREAAS5JEKAR48JTz9kH3F/taDw/aKZms1ogD1ECGwFe4qsd/5Lb8fWsK7a7xNWiN02pGEMESZEkYmpC/3Nf6j2/lSgpFYjLEJaxRfIVpmx69I//du0bb0sZXWPDreexEEGgMNHS16qu7gpJKVAPEAWqMSV9cv8j7/r1DG5aVvABLQdiHjghFH3/cn1MaHStBPSEOUMSIwNf47RvHv3f3yJIOVayr1bmYI2nb3uy%2Bo6lEpQc4QNEiAk/hlg357987rAmKoRueMingRF7%2B6M2O5HR9pvBMdGSm0vPk5uFAo9KRPe2UpG17syfyUiZvGM8Bioyvz6RHGzTRPWhLwLFRa9t7WUcmLj3AAYqKp3DtEu/xTSOGokwPACDSU290Hh%2B1ZCKfVSK/1EyjDS7I6h9961TKJm2i/GTHor1H0//5aUsqYX3nKRygCCgDj98zctU8FUTX7ykTAD/f01b0MVmTP%2BfgAIVVUnjf6sn7b5jwVMQPOW3Rax9l3kxw8wMcoJAMQTZlvnvXqCXpkqtadRMI4554ZnvOV8ltfoADFJKv8L41k9cu9P2om5%2BUTf/xv5lPBpykzRxegCcS60cEba555LYxHfUjFginx%2BXP97TJ6cSyvGqmCRxJTRuycQtUv0Djml6vr9sPTMTNjyPp2f7cRyccu7a5H2XQUygQ7lpeeOqbg4s6VLSDwQq4BaqfAdi0ouhYUAyi/FhL0udD9ivvZ9LVHk553Q0BlnQG96wsPLBu4pruoMM1B0/bP9vV3pxpaw5QnYigLW3uXFYMov6/7kh48Z3s4KR07csmQBvwNWYc2rSs8PVrC5tXTba7prxfdtLHu1cWX/hNe8Rf6zI4QHUKNN6w2Fva5Ue45gUAKYt2HHD/5b/bLjl0L0cEERa2qT9YN7Gxr7huSUkK8BVOTSL4Glf3eIs7gqNDtmz86gcHqE6G4PpFniUg2t6GMvD8zvaCj%2Bnzmx9l0FeQazGrr/AevmXsa1eWFrbpcjsU6PM%2BgQgyjlnV438%2BaMsov9qlcYDqZABWLAyinaFJ29R/wN39uTvV/EwNrPq6gzv6ig%2BsG1%2BxILAEKYMV9oo4EvrmB5GPDS%2BJA1QPIkhZ1J7WEU4eCoTRgnhmR04bkBKUQW0gbdHGvsLvXz95x7LigjYdaFAavWqDPkPQ0aKtpoywOUD1MATzMmbdEk9FN4BPW/TCb7K7D7m2JF/huQOrtEXedLZUK4Lbriq5NikNjZ7F5gDViQAi3LYhBQyMy%2Bd35Vzb3NlXvGBgVcfOxmi3lFTAAUoEgdR/wP3GdRObVxUuHlglGQcoEXyNG/uK37pxwlxqYJVkHKBEQIB214R/%2B6f5eC2sftHu34i21xLtd6uAA1QPKWBwQr57JG0lcqO7JWDnIbfQlH2MHKA6BQZKQQLf0wIAEACFQDRnIMYBqpNA2Hc01bRKUTtE8BR8%2BKUzrb1EdeMA1UkAfDLgeAk76gAAEGDcEwdO2c3ZU8YBqpMt6bOTzoFTThNWvKfFlvT%2BsfSxEbs5%2B4E4QHVChHxR7Djo2gn7JxQIb37qNm1HYsL%2B9jNHKcAbFnu/t2bSj/pdsDCEgOGC2HWopWmH4XGA6lEKcHWv/5OHTl7ZGTTt/3otHEl7DrvHRqVswlYgAOAA1cE7m57FORX52zxhlA%2Bh2rq73Zjmde05QNNTCnBVr//cQycX5VTSFjvTFr21v2Vvcw%2Bh4gBNw1Tl6k1Y2wMAloBT4/Lp7bkmP1EOUK0SW7kAAAGkoB/35z467jR5dYUDVJMkVy4AcCzavr/lxXeyFd4EahAOUHVJrlwA4Fh0ZNh%2B4uUuQw3fwHoxDlAVSa5cAGBLyhfED16dNzQhm7OL/gIcoEoSXrlsSWMl8di2%2Bf373bgO8eAAXVbCK1fKorGSeOyl%2Bf0HXdeJbT2Ot7Re2rmVK2ltDyJkHNN/0H3qjc4Pv0w1v%2BN8Lg7QJZTbnuceOtmbvPTYkgzhT3e2P709Nzwp07GmBzhAF0ts5bIE2RL2n7L//vV5Ow64lqDY0wMcoAs0unJJQTTNg6QFgi0JEQ4P2i%2B%2Bk33lg9ahifgbnikcoK80unI5ko6OWNk0dWY0AJTPBDYGLsgCIggEBLIkAMDQpPzgWOq/PnNf/ygzOCFTViIanikcoDMaXblcm/oPuo//a3dHi7lreeG6Rf6NS0q2pM6McSyaChEiFHwcLoiCL94/lnrvi9Tuw%2B6RETvQkLIo3v7yJfGNhQAAXoCrGlm5yul57KX5YyWBCOUzD7paNQKsXeJ1tuipoiYQjuetTwYcIhickABgJfKq1CkcoPMqV0PaHof6D5xJz7mHZhoCgjOXOJ9z6zdIhPKCaEJfGjrfXC9hzahcB9zHtl2YHjibD5nsY6CrmtMz0Y1e55qqXOPFC9Mza8zdADV6nct1vur3JPMN6EjM0QDFWLlmmbkYIK5cEZpzAeLKFa25FSCuXJGbQwHiytUIcyVAXLkaZE4EiCtX48z%2BAHHlaqhZHiCuXI02mwPElasJZm2AuHI1x%2BwMEFeuppmFAeLK1UyzLUBcuZpsVgWIK1fzzZ4AceWKxUza0qoNEKEyQARTu4gRwBIQGLiu13%2B28bvixzk955sBAVIGy68x9LSrtrS55apSV6s2hACASBMlseNAy7yM/uH9pxtYuS61K55Bwt/KUAYDDX3dwcblhQ3Lisu6g66MTtlkibPXGSEYAwUfpQApSEd3g%2BmUM23Ptvlj3Gu%2BlIS2QIbAV3h1V/DwLePfvGGiO6u1AWWw/HP//N9sSQCCBqaHK9flJTFAnsLOjP7TO0fvXzs5L6OrXljcoCtzuHLVIlkBIoKCLzYuL/zN7w5d2xOUgnouLI4Ej7lqlKAAGQIi%2BLPfHt2yIZ9zde3XpEeOK1ftkhIgItAGn9w8/Cd35L1Yb7zmyjUtSZlI9BT%2B5T0jWzbkiwHGeH0JV67pSkQL5Cvc2Fd85Pa8rzDGSyS5ctUh/hZIGVjYrp66/3Taivjq62nhda76xB8gInxy83BPuw50bN%2BBK1fdYi5hvsKbriz9zspCjb3m8q0iUoAQAABEoAxoE6rwceUKI%2BYAIcKjt4%2B5DpVqmO9JWeQp/L8he9/R1JERGwG6WvWtS0uLcqo1ZWr5hIvxmCukOAPka7z5itKm5dWbH4GQsqj/YPr5nbl3v0iXFJbrnSUgZdHqXv%2BP1%2BfvXT0ZGDTTGcFx5QovzgBpA/evnWhJUbHinCEi%2BBpfei/7D7/qLPqYssiWZJ%2B9E9QQ7D2S2nd0/p9vGv3DW/MZh2rsiXPlikRsnWhjoLPF3La0FFS79bjFNs/van/ylS5tIG3TBTcaIYJjkSXoh290PPVGZ41H4KZtHnNFI7YAaYIrOoOuVl256KQtevXD1p%2B%2B3d7qmAqHTiJCa8r8cl/r1t1tqWoZsiXtOcyVKxrxBcjg8gV%2Bu2sqVByBkC%2BJp7fnigFWvUoNEYjwJ2/njo9asuK5uLaA/oPu6XFOTwRiC5BAWLkgqNxfsS3adcj9ZMCp8TIsS9KJvHz9o4xT8dZ0TbC6x3ed6XxddhmxBQgRru3xq8zfEHx8wpnWHI9A%2BHTAURXnJDXBigV%2BSlKMyyazRpwz0VUXTcsjrGmdty0RPjjmlFSVkqcvuqGC1Sf%2BpYzK6jitfUYc8D5rJD1Aqekf5O5YFw71WePEGaCqXRApYOPy4rS2BwUGfuuaUotTpX/DvZ%2BoxDiMhx0H3MrlxhCuXOhXTcO5LAFreqv0zS0Buw67Bb/61ACrKs4WaGhCVh7GBwpuvqK0aUWhxq31xQDXLvbuXjnpV5vdHpqs8kezGsUWIFvSe0fSIwUhL/8VCMAQPrl5eFWPX3XB1dfY267%2B7huDTsXxOSKUAtx9KG0lvfs3M8Q5kTg0KQ8POhUCBADKwJWd6omvj3S36gpHJgQasynzF5tGb1jsV15ckwgn8tbxvFX5z2U1inMiccLHHfvdyssOAFAM8K7lhW1bTqxd4pUC9BRqA0RABIbAU1gMcGlX8MIfDXz7pvHJai8D2ZJ%2B/Xn69LgUyDUsAnG%2BG68NdGf1L7ac6M6qqi8m25ImffHah5lffZw5fNoenJCA0J42y%2Bb7d/YVH1g70dGiq3Z9BIKn8MGf9Xw6YNsVlztYjWI%2BXKEY4ON3jz6%2BaaSWbnL5AmwAOJG38kUBAJmUWdyhECDQNd2lnbbppXezf/VKV3qG3xOYHDFvaXUkbHu39cGbxrqypvICFsCZggUA3Vk9v00BABHWfpaUQJj08J9%2B3SZ59B6dmHuSUtDxvPXczpxEqv2xagNKo9LTewXRseif32n79KTDuzgiFP9QJGXRi%2B9kt%2B9vqXHPRn0ci/7nmPNsf87i5idS8QcIEQzBEy93HRm2G5QhS8JYUXzv3%2BaPFYVI8B3sM1H8AQIAS8DQhPzBq/Pyheh3CUoBgYa/fW3eodONCuhclogAAYBjUf/%2BMyfJ1bECf9mPlaQM/PUrXS/va43wY9mUpAQIAFyHdh5yH9zau%2BuQm0mZkCudCJBJ0ccDzsNbe/79g1bX4fQ0ROIO2fQU5ly9ZUP%2BO%2BvH0jZ50z%2BvAwEci7SBbXuzz7yVO563anzXh9UhcQGC8ijd4M1XlB5dP7ZpRcG1yVc1zROWZxqVwd2H3K17srsOtgCCxb3mRkpigMrK6xI3LvG%2Bsz5/%2B9XFjhZTbooCfd4iFgJYkrD8DlBR7Dua2rqnffchVxlwrGnMLbH6JDdAZb5CIWBJR7B2sfe1q0pXdqpruv329Jm3yRChGIjPBpyT43L3YffDL53Dg3agkaPTNEkPEAAQgD57WD0CLO5QmdSZ1ggBPIVfDNtEoAlsCVJwdJoqEUfcVYYAlqCp/V8n8pLIOveXeWkiRjMgQBeQAoBf6kqMBM0DsZmIA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUDhALBQOEAuFA8RC4QCxUP4fzeZgiPW7PxMAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/png%22%7D%2C%20%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAANsklEQVR4nO3dO3JdtxZFUfGVmsDcmWLH7Jpi909dUE9eIJdNi%2BTl/QDYG1hjxP6AV1Vr4hyJ1NPzt5cvAOT5X/UBAKghAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAg1NfqAwCVfnz/eeu/8udff8w4Ces9PX97qT4DsMgdc38NSdiUAMDhJo3%2BR8RgIwIAZ1q8%2B28pQX8CAEcp3/23lKAtAYATNNz9t5SgGwGAvW0x/a/JQB8CALvabvpfk4EOBAD2s/X0vyYDtXwjGOzkmOmnAz8KArZx2Pq7/pfzBAAbOGz6acITAHR35Pq7/nfgCQD6OnL66cMTADR18Pq7/jchANDRwetPH14BQS/HT7/rfx%2BeAKAR689KAgBdHL/%2BdCMA0ELC%2Brv%2BdyMAUC9h/WlIAKBYyPq7/jckAFApZP3pSQCgTM76u/73JABQI2f9aUsAoEDU%2Brv%2BtyUAwETWvzMBgNWirv90JgCwVNT6u/43JwCwTtT6058AAFO4/vcnALCI6z/dCACskLb%2Brv9bEACAUAIA07n%2B05MAwFzWn7YEACCUAMBErv90JgAAoQQAZnH9pzkBAAglADCF6z/9CQBAKAGA8Vz/2YIAAA%2Bx/vv6Wn0AgMH%2BeQITp8uenr%2B9VJ8BjhL1/qfbwr798LudsBVPAMD2oqI7kAAAd%2BpwuTb9jxAAGMkerXH95/zj%2B88OoepJAIB7VK2qxA4kAMAG7P4M/hQQDJMzUiuv/0M%2BVW%2BB3uUJALjNmjHNqWkhAQB6Mf3LCABwg3nXf7u/np8FBGPYr7v9%2BP5z9qfnV%2BddngCAa429/hvlcgIArGb6mxAA4CqPX//tfjcCAExn%2BnsSAOBz913/7X5zvhMYBjh76e5Y/54fiO8H/o0nAGCYnrvPRwQAuOTKW7Pp35EAAPez%2B1sTAOBDF67/pv8AAgDcwO6fRACA9/12/Tf95xEA4BK7fzABAN7x519/mP7j%2BXHQwDusfwIBAAglAAChBAAglAAAhBIAgFACABBKAABCCQAM4G8a6c%2Bv0VsCABBKAABCCQBAKAEACCUAAKEEAMbwh0w686vzLgEACCUAAKEEACCUAMAwXjT35NflIwIAEEoAAEIJAIzkbUM3fkUuEACAUAIAEEoAYKQf339WH4F/ef9zmQDAMNafvQgAjGH92Y4AwADWvyHvfz4lAPAo68%2BmBAAeYv17cv2/hgDA/aw/WxMAuJP1b8v1/0oCAPew/hxAAOBm1r8z1//rCQDcxvpzDAGAG1j/5lz/byIAcC3r35z1v5UAwFWsP%2BcRAPic9e/P9f8OAgCfsP79Wf/7CABcYv05mADAh6z/Flz/7yYA8D7rvwXr/wgBgHdY/y1Y/wcJAPzO%2BhNCAOA/rP8uXP8fJwDwL%2Bu/C%2Bs/hADA36z/Lqz/KAIAX75Y/31Y/4EEAKz/Nqz/WAJAOuu/C%2Bs/nAAQzfrvwvrPIADksv67sP6TCAChrP8urP88X6sPAAWs/xZM/2yeAIhj/bdg/RcQALJY/y1Y/zW8AiKI9e/P9K/kCYAU1r8/67%2BYJwAiWP/mTH8JTwCcz/o3Z/2reALgcNa/M9NfSwA4mfVvy/R3IAAcy/r3ZPr7EADOZP0bMv3dCAAHsv6t2P22BIDThK//P2tb/jnY/f6enr%2B9VJ8BhilfvVrvbu7iz8Tub0QAOIf1//SfmfQRGf1NCQCHsP73/Yt3fG7m/hgCwAmsf/UR2JIfBcH2rH/1EdiVALA36199BDYmAGzM%2Blcfgb0JALuy/tVHYHsCwJasf/UROIEAsB/rX30EDiEAbMb6Vx%2BBcwgAO7H%2B1UfgKALANqx/9RE4jQCwB%2BtffQQOJABswPpXH4EzCQDdWf/qI3AsAaA16199BE4mAPRl/auPwOEEgKasf/UROJ8A0JH1rz4CEQSAdqx/9RFIIQD0Yv2rj0AQAaAR6199BLIIAF1Y/%2BojEEcAaMH6Vx%2BBRAJAPetffQRCCQDFrH/1EcglAFSy/tVHIJoAUMb6Vx%2BBdAJADetffQQQACpY/%2BojwJcvAsB61r/6CPA3AWAp6199BPiXALCO9a8%2BAvyHALCI9a8%2BAvxOAFjB%2BlcfAd4hAExn/auPAO8TAOay/tVHgA8JABNZ/%2BojwCUCwCzWv/oI8AkBYArrX30E%2BJwAMJ71rz4CXEUAGMz6Vx8BriUAjGT9q48ANxAAhrH%2B1UeA2wgAY1j/6iPAzQSAAax/9RHgHgLAo6x/9RHgTgLAQ6x/9RHgfgLA/ax/9RHgIQLAnax/9RHgUQLAPax/9RFgAAHgZta/%2BggwhgBwG%2BtffQQYRgC4gfWvPgKMJABcy/pXHwEGEwCuYv2rjwDjCQCfs/7VR4ApBIBPWP/qI8AsAsAl1r/6CDCRAPAh6199BJhLAHif9a8%2BAkz3tfoAzHLTgv%2B2d9a/%2BgiwwtPzt5fqMzBG%2BGqPYv3J4Qlgb0Z/LOtPFAHYkt2fwfqTRgA2Y/onsf4EEoBtmP55rD%2BZBGADpn8q608sAWjN9M9m/UkmAE2Z/gWsP%2BF8J3BH1n8B6w%2BeAHox/WtYf/jiCaAV67%2BG9YdfBKAL67%2BG9Yd/eAVUz/QvY/3hNU8Axaz/MtYffiMAlaz/MtYf3hKAMtZ/GesP7xKAGtZ/GesPHxGAAtZ/GesPFwjAatZ/GesPlwkAZ7L%2B8CkBWMr1fw3rD9cQgHWs/xrWH64kAItY/zWsP1xPADiH9YebCMAKrv8LWH%2B4lQBMZ/0XsP5wBwFge9Yf7iMAc7n%2Bz2b94W4CwMasPzxCACZy/Z/K%2BsODBIAtWX94nL8ScpY%2B1/8LW9nnkDex/jCEAJzpyol8/Y/tEgPrD6M8PX97qT7DgQrH9MF9bJ4B6w8DeQI4x5Bx/PUf6ZkB6w9j%2BU3g8UrWc%2Bw4NpzahkeC3QnACWaMY6vBbXUYOIZXQHubuoxNXgdZf5jEE8BgK%2BdyzTLW7q/1h3kEgL6sP0wlALtaOY4lQ2z9YTYB2NL6cVz8f7T%2BsIAAjLTmNwCqxnHZ/9f6wxoCABBKADbjz%2BQAowgAQCgB2EmHC3iHMwBDCMAw5d8xewyfJKwhAAChBAAglABso8/L9z4nAR4hAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUA2%2BjzE3L6nAR4hAAAhBIAgFACMIyfkDOKTxLWEICddHj53uEMwBACABBKADZTewF3/YeTCABAKAEYac3vXlZdw9f8f/0OMCwjAFta3wAvf%2BA8ArCrlYts/eFIAgAQSgAGW/kKe83FfOX1328AwEpfqw/AQ36t86Td9OYHzuYJ4AQzltr6w/EEYLyS9xhj97pk/b3/gcW8AjrHkNdBLv6Q4%2Bn520v1Gc5Uu6R3ZGC7AwMP8gRwptdrfmFb3fchmSeAiczrlVz/oYTfBAYIJQATudhew6cEVQQAIJQAzOV6e5nPBwoJAEAoAZjOJfcjPhmoJQArWLq3fCZQTgAAQgnAIi68r/k0oAMBWMfq/eJzgCYEYCnb5xOAPgQAIJQArJZ8BU7%2B2qEhASiQuYOZXzV0JgA10tYw7euFLQhAmZxNzPlKYS8CUClhGRO%2BRtiUABQ7ex/P/upgd/5KyC4O%2B/sjTT/05wmgi5MW86SvBQ4mAI2csZtnfBWQwCugjjZ9HWT6YS%2BeADracUl3PDOE8wTQ2haPAqYfNiUAG2ibAdMPWxOAbbTKgOmHAwjAZsozYPrhGAKwpZIMmH44jADsbUEJ7D6cSgDOMTAGRh8SCMCxbuqBxYdAAgAQyncCA4QSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQgkAQCgBAAglAAChBAAglAAAhBIAgFACABBKAABCCQBAKAEACCUAAKEEACCUAACEEgCAUAIAEEoAAEIJAEAoAQAIJQAAoQQAIJQAAIQSAIBQAgAQSgAAQv0fjmstOZb/QxUAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%7D%5D%2C%20%22scope%22%3A%20%22https%3A//maxtulinskij-cyber.github.io/Polomki/%22%7D"><link rel="icon" href="data:image/png;base64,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">
-<meta name="theme-color" content="#14263a">
+<meta name="theme-color" content="#111820">
+<title>Поломки — рабочая система</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Polomki%22%2C%22short_name%22%3A%22Polomki%22%2C%22start_url%22%3A%22https://maxtulinskij-cyber.github.io/Polomki-redesign/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111820%22%2C%22theme_color%22%3A%22%23111820%22%7D">
 <style>
-:root{color-scheme:light dark}body{font:17px/1.4 system-ui,sans-serif;max-width:500px;margin:auto;padding:14px}
-input,textarea,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:4px 0;border-radius:10px;border:2px solid #8aa}
-button{cursor:pointer}.on,.main{background:#e4a11b;color:#14263a;border-color:#e4a11b;font-weight:700}
-#cars{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.c{border-left:6px solid #1d7a4c;background:#8881;border-radius:8px;padding:10px;margin:6px 0}.c.r{border-color:#c0262c}
-small{display:block;opacity:.7}[hidden]{display:none!important}
-</style></head><body>
-<h2>Поломки машин</h2><p id="msg" role="status"></p>
-<form id="login" hidden><input id="email" type="email" placeholder="Логин (почта)" required><input id="pass" type="password" placeholder="Пароль" required><button class="main">Войти</button></form>
-<div id="app" hidden><form id="add"><div id="cars"></div><textarea id="text" rows="3" maxlength="300" placeholder="Что сломалось?" required></textarea><button class="main">Отправить</button></form>
-<h3 id="count"></h3><div id="list"></div><button id="out">Выйти</button></div>
+:root{color-scheme:dark;--bg:#111820;--panel:#1a2530;--panel2:#202d39;--line:#30404d;--text:#edf2f5;--muted:#91a0ac;--accent:#e5a52c;--green:#36b581;--red:#e16b67}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+#msg{position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:#263542;color:white;box-shadow:0 8px 30px #0006}
+.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(100%,390px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.brand{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:800}
+.login-card h1{font-size:27px;margin:12px 0 5px}
+.muted{color:var(--muted)}
+.field{width:100%;padding:13px 14px;background:#111a22;color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none;margin:7px 0}
+.field:focus{border-color:var(--accent)}
+.primary{background:var(--accent);color:#17202a;border:0;border-radius:10px;padding:13px 17px;font-weight:800}
+.full{width:100%;margin-top:12px}
+.shell{min-height:100dvh}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#151f28;position:sticky;top:0;z-index:5}
+.topbrand{font-size:14px;font-weight:800;letter-spacing:1.5px}
+.topbrand span{color:var(--accent)}
+.userline{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100dvh - 66px)}
+.sidebar{padding:25px 15px;border-right:1px solid var(--line);background:#151f28}
+.side-label{font-size:10px;letter-spacing:1.5px;color:#71818e;font-weight:800;padding:0 10px;margin-bottom:12px}
+.navitem{padding:11px 12px;border-radius:9px;color:#aebbc4;margin:4px 0;font-size:14px}
+.navitem.active{background:#2b3540;color:var(--accent)}
+.main{padding:28px;max-width:1450px;width:100%;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.pagehead h1{font-size:25px;margin:0 0 5px}
+.pagehead p{margin:0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-number{font-size:29px;font-weight:750;margin-top:5px}
+.stat-number.amber{color:var(--accent)}
+.stat-number.green{color:var(--green)}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panel-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-head h2{font-size:15px;margin:0}
+.filters{display:flex;gap:6px}
+.filter{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 10px;border-radius:8px;font-size:12px}
+.filter.active{background:#35404a;color:var(--accent);border-color:#59616a}
+.request{padding:16px 18px;border-bottom:1px solid #2b3944;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.request:last-child{border-bottom:0}
+.request-main{min-width:0}
+.request-car{font-weight:750;font-size:14px}
+.request-problem{margin-top:4px;overflow-wrap:anywhere}
+.request-date{font-size:11px;color:var(--muted);margin-top:6px}
+.status{font-size:11px;padding:5px 8px;border-radius:20px;white-space:nowrap;background:#482b2b;color:#f08d86}
+.status.done{background:#1e4438;color:#69d3a6}
+.smallbtn{border:1px solid var(--line);background:#263541;color:var(--text);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap}
+.smallbtn:hover,.ghost:hover{border-color:var(--accent)}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px}
+.addbox{padding:17px}
+.addbox h2{font-size:15px;margin:0 0 12px}
+.addbox label{font-size:12px;color:var(--muted);display:block;margin-top:12px}
+.addbox textarea{resize:vertical;min-height:100px}
+.car-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.car-btn{background:#111a22;border:1px solid var(--line);color:var(--text);padding:11px 5px;border-radius:8px}
+.car-btn.selected{border-color:var(--accent);background:#49391e;color:#ffd27b}
+.driver-wrap{max-width:650px;margin:0 auto;padding:25px 17px 50px}
+.driver-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.driver-head h1{font-size:22px;margin:4px 0}
+.driver-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:17px}
+.driver-card h2{font-size:16px;margin:0 0 15px}
+.driver-card label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}
+.driver-car-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.driver-car-grid .car-btn{padding:15px 8px;font-weight:700}
+.driver-card textarea{min-height:125px;resize:vertical}
+.recent-item{padding:13px 0;border-bottom:1px solid var(--line)}
+.recent-item:last-child{border:0}
+.recent-top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.recent-text{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.recent-date{font-size:11px;color:var(--muted);margin-top:5px}
+@media(max-width:900px){.columns{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px}.topbar{padding:0 16px}}
+@media(max-width:560px){.topbar{height:58px}.userline{gap:8px}.userline #userEmail{display:none}.main{padding:17px 12px}.pagehead h1{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat-number{font-size:24px}.stat-label{font-size:11px}.panel-head{padding:13px 12px;flex-wrap:wrap}.request{padding:14px 12px;align-items:flex-start}.request-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.filters{width:100%}.filter{flex:1}.driver-wrap{padding:20px 13px 40px}}
+</style>
+</head>
+<body>
+<div id="msg" hidden role="status"></div>
+
+<section id="loginView" class="login-wrap">
+  <form class="login-card" id="loginForm">
+    <div class="brand">PROSTO MASTER · FLEET</div>
+    <h1>Рабочая система</h1>
+    <p class="muted">Войдите, чтобы продолжить</p>
+    <input class="field" id="email" type="email" placeholder="Электронная почта" required autocomplete="username">
+    <input class="field" id="password" type="password" placeholder="Пароль" required autocomplete="current-password">
+    <button class="primary full" type="submit">Войти в систему</button>
+  </form>
+</section>
+
+<section id="bossView" class="shell" hidden>
+  <header class="topbar">
+    <div class="topbrand">POL<span>OMKI</span> / CONTROL</div>
+    <div class="userline"><span id="userEmail"></span><button class="ghost" id="bossLogout">Выйти</button></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <div class="navitem active">▦ &nbsp; Диспетчерская</div>
+      <div class="navitem">▤ &nbsp; Заявки автопарка</div>
+      <div class="navitem">◷ &nbsp; История</div>
+      <div style="margin-top:35px;padding:10px;color:#71818e;font-size:11px">СИСТЕМА УЧЁТА ПОЛОМОК</div>
+    </aside>
+    <main class="main">
+      <div class="pagehead">
+        <div><h1>Диспетчерская</h1><p>Заявки и состояние автопарка</p></div>
+        <button class="ghost" id="refreshBtn">↻ Обновить</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Ожидают ремонта</div><div class="stat-number amber" id="openCount">—</div></div>
+        <div class="stat"><div class="stat-label">Выполнено</div><div class="stat-number green" id="doneCount">—</div></div>
+        <div class="stat"><div class="stat-label">Всего заявок</div><div class="stat-number" id="allCount">—</div></div>
+      </div>
+      <div class="columns">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Заявки автопарка</h2>
+            <div class="filters">
+              <button class="filter active" data-filter="all">Все</button>
+              <button class="filter" data-filter="open">Открытые</button>
+              <button class="filter" data-filter="done">Закрытые</button>
+            </div>
+          </div>
+          <div id="bossList"><div class="empty">Загрузка заявок…</div></div>
+        </section>
+        <section class="panel">
+          <div class="addbox">
+            <h2>＋ Добавить заявку</h2>
+            <label>Автомобиль</label>
+            <div class="car-grid" id="bossCars"></div>
+            <label for="bossProblem">Описание поломки</label>
+            <textarea class="field" id="bossProblem" maxlength="300" placeholder="Опишите неисправность…"></textarea>
+            <button class="primary full" id="bossAdd">Создать заявку</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section id="driverView" hidden>
+  <div class="driver-wrap">
+    <div class="driver-head">
+      <div><div class="brand">POL<text style="color:white">OMKI</text></div><h1>Кабинет водителя</h1><div class="muted" style="font-size:12px">Сообщение о неисправности</div></div>
+      <button class="ghost" id="driverLogout">Выйти</button>
+    </div>
+    <section class="driver-card">
+      <h2>Новая заявка</h2>
+      <label>1. Выбери автомобиль</label>
+      <div class="driver-car-grid" id="driverCars"></div>
+      <label for="driverProblem">2. Что случилось?</label>
+      <textarea class="field" id="driverProblem" maxlength="300" placeholder="Напиши, что сломалось или требует внимания…"></textarea>
+      <button class="primary full" id="driverSend">Отправить заявку</button>
+    </section>
+    <section class="driver-card">
+      <h2>Мои последние заявки</h2>
+      <div id="driverRecent"><div class="empty">Заявок пока нет</div></div>
+    </section>
+  </div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ===== ВПИШИ СВОЁ =====
-const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';            // Project URL из Supabase
-const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';                 // anon / publishable ключ. НЕ secret!
+const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';
+const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';
 const ADMINS=['max@sklad.test','boss@sklad.test'];
 const CARS=['ЛТшка','Мерс','Опель','Рено'];
-// ======================
-const $=id=>document.getElementById(id);let db,admin=false,car='';
-const say=t=>$('msg').textContent=t;
-const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
-CARS.forEach(c=>{const b=el('button',c);b.type='button';b.onclick=()=>{car=c;[...$('cars').children].forEach(x=>x.className=x===b?'on':'')};$('cars').append(b)});
-async function load(){
-  const {data,error}=await db.from('polomki').select('*').order('done').order('id',{ascending:false}).limit(100);
-  if(error)return say('Не загрузилось: '+error.message);
-  $('count').textContent='Не починено: '+data.filter(f=>!f.done).length;
-  $('list').replaceChildren(...data.map(f=>{const d=el('div','','c'+(f.done?'':' r'));
-    d.append(el('b',f.car+': '+f.problem),el('small',new Date(f.created_at).toLocaleString('ru-RU')+(f.done?', починено':', ждёт ремонта')));
-    if(admin){const b=el('button',f.done?'Вернуть':'Починено');b.onclick=async()=>{const {error}=await db.from('polomki').update({done:!f.done}).eq('id',f.id);if(error)say(error.message);load()};d.append(b)}
-    return d}))}
+
+const $=id=>document.getElementById(id);
+let db=null,currentUser=null,isBoss=false;
+let rows=[],bossCar='',driverCar='',activeFilter='all',msgTimer=null;
+
+function say(message){
+  const box=$('msg');
+  box.textContent=message;
+  box.hidden=false;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(()=>box.hidden=true,3500);
+}
+function node(tag,text,className){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  if(className)el.className=className;
+  return el;
+}
+function formatDate(value){
+  if(!value)return '';
+  return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function makeCarButtons(containerId,mode){
+  const box=$(containerId);
+  box.replaceChildren();
+  CARS.forEach(car=>{
+    const b=node('button',car,'car-btn');
+    b.type='button';
+    b.onclick=()=>{
+      if(mode==='boss')bossCar=car;
+      else driverCar=car;
+      [...box.children].forEach(x=>x.classList.toggle('selected',x===b));
+    };
+    box.append(b);
+  });
+}
+function showView(view){
+  $('loginView').hidden=view!=='login';
+  $('bossView').hidden=view!=='boss';
+  $('driverView').hidden=view!=='driver';
+}
+async function loadRows(){
+  if(!db||!currentUser)return;
+  const {data,error}=await db.from('polomki')
+    .select('*').order('done').order('id',{ascending:false}).limit(100);
+  if(error){say('Ошибка загрузки: '+error.message);return}
+  rows=data||[];
+  renderBoss();
+  renderDriver();
+}
+function renderBoss(){
+  const open=rows.filter(x=>!x.done).length;
+  const done=rows.filter(x=>x.done).length;
+  $('openCount').textContent=open;
+  $('doneCount').textContent=done;
+  $('allCount').textContent=rows.length;
+  const filtered=rows.filter(x=>activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done));
+  const list=$('bossList');
+  list.replaceChildren();
+  if(!filtered.length){
+    list.append(node('div','Заявок в этом разделе пока нет','empty'));
+    return;
+  }
+  filtered.forEach(item=>{
+    const row=node('div','','request');
+    const info=node('div','','request-main');
+    info.append(node('div',item.car||'Автомобиль','request-car'));
+    info.append(node('div',item.problem||'Без описания','request-problem'));
+    info.append(node('div',formatDate(item.created_at),'request-date'));
+    const actions=node('div','','request-actions');
+    actions.append(node('span',item.done?'Выполнено':'Ожидает','status'+(item.done?' done':'')));
+    const button=node('button',item.done?'Вернуть в работу':'Отметить готовой','smallbtn');
+    button.type='button';
+    button.onclick=()=>changeStatus(item);
+    actions.append(button);
+    row.append(info,actions);
+    list.append(row);
+  });
+}
+async function changeStatus(item){
+  const {error}=await db.from('polomki').update({done:!item.done}).eq('id',item.id);
+  if(error){say('Не удалось изменить статус: '+error.message);return}
+  say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
+  await loadRows();
+}
+function renderDriver(){
+  const list=$('driverRecent');
+  list.replaceChildren();
+  if(!rows.length){
+    list.append(node('div','Заявок пока нет','empty'));
+    return;
+  }
+  rows.slice(0,8).forEach(item=>{
+    const wrap=node('div','','recent-item');
+    const top=node('div','','recent-top');
+    top.append(node('span',item.car||'Автомобиль'));
+    top.append(node('span',item.done?'✓ Готово':'● Ожидает','status'+(item.done?' done':'')));
+    wrap.append(top);
+    wrap.append(node('div',item.problem||'','recent-text'));
+    wrap.append(node('div',formatDate(item.created_at),'recent-date'));
+    list.append(wrap);
+  });
+}
+async function sendRequest(car,problem){
+  if(!car){say('Сначала выбери автомобиль');return false}
+  if(!problem.trim()){say('Напиши, что случилось');return false}
+  const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
+  if(error){say('Не удалось отправить: '+error.message);return false}
+  say('Заявка отправлена');
+  await loadRows();
+  return true;
+}
 async function start(){
-  const {data:{session}}=await db.auth.getSession();
-  $('login').hidden=!!session;$('app').hidden=!session;
-  if(session){admin=ADMINS.includes(session.user.email);load()}}
-if(!URL_BASE||!KEY||!window.supabase)say('База ещё не подключена: впиши URL и ключ в index.html.');
-else{db=supabase.createClient(URL_BASE,KEY);
-  $('login').onsubmit=async e=>{e.preventDefault();say('');const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('pass').value});if(error)say('Не вошёл: '+error.message);start()};
-  $('add').onsubmit=async e=>{e.preventDefault();const problem=$('text').value.trim();
-    if(!car||!problem)return say('Выбери машину и напиши, что сломалось.');
-    const {error}=await db.from('polomki').insert({car,problem});
-    if(error)return say('Не отправилось: '+error.message);
-    $('text').value='';say('Отправлено ✓');load()};
-  $('out').onclick=async()=>{await db.auth.signOut();start()};
-  setInterval(()=>{if(!$('app').hidden&&!document.hidden)load()},20000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('app').hidden)load()});
-  start()}
-</script></body></html>
+  const {data:{session},error}=await db.auth.getSession();
+  if(error){say(error.message);return}
+  if(!session){
+    currentUser=null;
+    showView('login');
+    return;
+  }
+  currentUser=session.user;
+  isBoss=ADMINS.includes((currentUser.email||'').toLowerCase());
+  if(isBoss){
+    $('userEmail').textContent=currentUser.email||'';
+    showView('boss');
+    makeCarButtons('bossCars','boss');
+  }else{
+    showView('driver');
+    makeCarButtons('driverCars','driver');
+  }
+  await loadRows();
+}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const button=e.submitter;
+  button.disabled=true;
+  button.textContent='Входим…';
+  const {error}=await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+  button.disabled=false;
+  button.textContent='Войти в систему';
+  if(error){say('Ошибка входа: '+error.message);return}
+  $('password').value='';
+  await start();
+};
+$('bossAdd').onclick=async()=>{
+  const ok=await sendRequest(bossCar,$('bossProblem').value);
+  if(ok){$('bossProblem').value='';bossCar='';makeCarButtons('bossCars','boss')}
+};
+$('driverSend').onclick=async()=>{
+  const button=$('driverSend');
+  button.disabled=true;
+  const ok=await sendRequest(driverCar,$('driverProblem').value);
+  button.disabled=false;
+  if(ok){$('driverProblem').value='';driverCar='';makeCarButtons('driverCars','driver')}
+};
+document.querySelectorAll('[data-filter]').forEach(button=>{
+  button.onclick=()=>{
+    activeFilter=button.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));
+    renderBoss();
+  };
+});
+$('refreshBtn').onclick=loadRows;
+async function logout(){
+  await db.auth.signOut();
+  rows=[];
+  currentUser=null;
+  showView('login');
+}
+$('bossLogout').onclick=logout;
+$('driverLogout').onclick=logout;
+
+if(!window.supabase){
+  say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету.');
+}else{
+  db=window.supabase.createClient(URL_BASE,KEY);
+  start();
+  setInterval(()=>{
+    if(currentUser&&!document.hidden)loadRows();
+  },20000);
+  document.addEventListener('visibilitychange',()=>{
+    if(currentUser&&!document.hidden)loadRows();
+  });
+}
+</script>
+</body>
+</html>
+
