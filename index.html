@@ -1,449 +1,523 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111820">
-<title>Поломки — рабочая система</title>
-<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Polomki%22%2C%22short_name%22%3A%22Polomki%22%2C%22start_url%22%3A%22https://maxtulinskij-cyber.github.io/Polomki-redesign/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111820%22%2C%22theme_color%22%3A%22%23111820%22%7D">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Анимация фургона</title>
 <style>
-:root{color-scheme:dark;--bg:#111820;--panel:#1a2530;--panel2:#202d39;--line:#30404d;--text:#edf2f5;--muted:#91a0ac;--accent:#e5a52c;--green:#36b581;--red:#e16b67}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-[hidden]{display:none!important}
-#msg{position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:#263542;color:white;box-shadow:0 8px 30px #0006}
-.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
-.login-card{width:min(100%,390px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
-.brand{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:800}
-.login-card h1{font-size:27px;margin:12px 0 5px}
-.muted{color:var(--muted)}
-.field{width:100%;padding:13px 14px;background:#111a22;color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none;margin:7px 0}
-.field:focus{border-color:var(--accent)}
-.primary{background:var(--accent);color:#17202a;border:0;border-radius:10px;padding:13px 17px;font-weight:800}
-.full{width:100%;margin-top:12px}
-.shell{min-height:100dvh}
-.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#151f28;position:sticky;top:0;z-index:5}
-.topbrand{font-size:14px;font-weight:800;letter-spacing:1.5px}
-.topbrand span{color:var(--accent)}
-.userline{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
-.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100dvh - 66px)}
-.sidebar{padding:25px 15px;border-right:1px solid var(--line);background:#151f28}
-.side-label{font-size:10px;letter-spacing:1.5px;color:#71818e;font-weight:800;padding:0 10px;margin-bottom:12px}
-.navitem{padding:11px 12px;border-radius:9px;color:#aebbc4;margin:4px 0;font-size:14px}
-.navitem.active{background:#2b3540;color:var(--accent)}
-.main{padding:28px;max-width:1450px;width:100%;margin:0 auto}
-.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
-.pagehead h1{font-size:25px;margin:0 0 5px}
-.pagehead p{margin:0;color:var(--muted);font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
-.stat-label{color:var(--muted);font-size:12px}
-.stat-number{font-size:29px;font-weight:750;margin-top:5px}
-.stat-number.amber{color:var(--accent)}
-.stat-number.green{color:var(--green)}
-.columns{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
-.panel-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.panel-head h2{font-size:15px;margin:0}
-.filters{display:flex;gap:6px}
-.filter{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 10px;border-radius:8px;font-size:12px}
-.filter.active{background:#35404a;color:var(--accent);border-color:#59616a}
-.request{padding:16px 18px;border-bottom:1px solid #2b3944;display:flex;justify-content:space-between;gap:14px;align-items:center}
-.request:last-child{border-bottom:0}
-.request-main{min-width:0}
-.request-car{font-weight:750;font-size:14px}
-.request-problem{margin-top:4px;overflow-wrap:anywhere}
-.request-date{font-size:11px;color:var(--muted);margin-top:6px}
-.status{font-size:11px;padding:5px 8px;border-radius:20px;white-space:nowrap;background:#482b2b;color:#f08d86}
-.status.done{background:#1e4438;color:#69d3a6}
-.smallbtn{border:1px solid var(--line);background:#263541;color:var(--text);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap}
-.smallbtn:hover,.ghost:hover{border-color:var(--accent)}
-.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px}
-.addbox{padding:17px}
-.addbox h2{font-size:15px;margin:0 0 12px}
-.addbox label{font-size:12px;color:var(--muted);display:block;margin-top:12px}
-.addbox textarea{resize:vertical;min-height:100px}
-.car-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
-.car-btn{background:#111a22;border:1px solid var(--line);color:var(--text);padding:11px 5px;border-radius:8px}
-.car-btn.selected{border-color:var(--accent);background:#49391e;color:#ffd27b}
-.driver-wrap{max-width:650px;margin:0 auto;padding:25px 17px 50px}
-.driver-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.driver-head h1{font-size:22px;margin:4px 0}
-.driver-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:17px}
-.driver-card h2{font-size:16px;margin:0 0 15px}
-.driver-card label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}
-.driver-car-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.driver-car-grid .car-btn{padding:15px 8px;font-weight:700}
-.driver-card textarea{min-height:125px;resize:vertical}
-.recent-item{padding:13px 0;border-bottom:1px solid var(--line)}
-.recent-item:last-child{border:0}
-.recent-top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
-.recent-text{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
-.recent-date{font-size:11px;color:var(--muted);margin-top:5px}
-@media(max-width:900px){.columns{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px}.topbar{padding:0 16px}}
-@media(max-width:560px){.topbar{height:58px}.userline{gap:8px}.userline #userEmail{display:none}.main{padding:17px 12px}.pagehead h1{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat-number{font-size:24px}.stat-label{font-size:11px}.panel-head{padding:13px 12px;flex-wrap:wrap}.request{padding:14px 12px;align-items:flex-start}.request-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.filters{width:100%}.filter{flex:1}.driver-wrap{padding:20px 13px 40px}}
-</style><style>
-:root{color-scheme:light;--bg:#eef3ff;--panel:#fff;--panel2:#f5f7ff;--line:#d5def5;--text:#17213d;--muted:#5d6885;--accent:#ff7a1a;--green:#0f8f62;--red:#d63c4a}
-.login-wrap{background:linear-gradient(160deg,#2447d8,#6a3fd1)}
-.login-card,.driver-card,.panel,.stat{box-shadow:0 8px 24px #2447d81f}
-.topbar{background:#2447d8;border:0;color:#fff}
-.topbar .topbrand span{color:#ffc247}
-.topbar .userline,.topbar .ghost{color:#fff}
-.topbar .ghost{border-color:#ffffff66}
-.sidebar{background:#fff}
-.navitem{color:var(--muted)}
-.navitem.active,.filter.active{background:#e3e9ff;color:#2447d8;border-color:#2447d8}
-.field,.car-btn,.smallbtn{background:#f5f7ff;color:var(--text)}
-.field:focus{border-color:#2447d8}
-.primary{background:var(--accent);color:#17213d}
-.car-btn.selected{background:#2447d8;border-color:#2447d8;color:#fff}
-.stat{border-top:5px solid #2447d8}
-.stat:nth-child(1){border-top-color:var(--accent)}
-.stat:nth-child(2){border-top-color:var(--green)}
-.stat-number.amber{color:#c45500}
-.request{border-color:var(--line)}
-.status{background:#ffe8d6;color:#a84600}
-.status.done{background:#d9f5e8;color:#0b7350}
-#driverView .brand,#driverView .brand text{color:#2447d8!important}
-#msg{background:#17213d}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #0d1117;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+.container {
+  width: 100%;
+  max-width: 960px;
+  padding: 16px;
+}
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #12151c;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.6);
+  border: 1px solid #262c36;
+}
 </style>
 </head>
 <body>
-<div id="msg" hidden role="status"></div>
 
-<section id="loginView" class="login-wrap">
-  <form class="login-card" id="loginForm">
-    <div class="brand">PROSTO MASTER · FLEET</div>
-    <h1>Рабочая система</h1>
-    <p class="muted">Войдите, чтобы продолжить</p>
-    <input class="field" id="email" type="email" placeholder="Электронная почта" required autocomplete="username">
-    <input class="field" id="password" type="password" placeholder="Пароль" required autocomplete="current-password">
-    <button class="primary full" type="submit">Войти в систему</button>
-  </form>
-</section>
+<div class="container">
+  <canvas id="scene" width="960" height="420"></canvas>
+</div>
 
-<section id="bossView" class="shell" hidden>
-  <header class="topbar">
-    <div class="topbrand">POL<span>OMKI</span> / CONTROL</div>
-    <div class="userline"><span id="userEmail"></span><button class="ghost" id="bossLogout">Выйти</button></div>
-  </header>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <div class="navitem active">▦ &nbsp; Диспетчерская</div>
-      <div class="navitem">▤ &nbsp; Заявки автопарка</div>
-      <div class="navitem">◷ &nbsp; История</div>
-      <div style="margin-top:35px;padding:10px;color:#71818e;font-size:11px">СИСТЕМА УЧЁТА ПОЛОМОК</div>
-    </aside>
-    <main class="main">
-      <div class="pagehead">
-        <div><h1>Диспетчерская</h1><p>Заявки и состояние автопарка</p></div>
-        <button class="ghost" id="refreshBtn">↻ Обновить</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="stat-label">Ожидают ремонта</div><div class="stat-number amber" id="openCount">—</div></div>
-        <div class="stat"><div class="stat-label">Выполнено</div><div class="stat-number green" id="doneCount">—</div></div>
-        <div class="stat"><div class="stat-label">Всего заявок</div><div class="stat-number" id="allCount">—</div></div>
-      </div>
-      <div class="columns">
-        <section class="panel">
-          <div class="panel-head">
-            <h2>Заявки автопарка</h2>
-            <div class="filters">
-              <button class="filter active" data-filter="all">Все</button>
-              <button class="filter" data-filter="open">Открытые</button>
-              <button class="filter" data-filter="done">Закрытые</button>
-              <button class="filter"
-
-data-filter="trash">Корзина</button>
-            </div>
-          </div>
-          <div id="bossList"><div class="empty">Загрузка заявок…</div></div>
-        </section>
-        <section class="panel">
-          <div class="addbox">
-            <h2>＋ Добавить заявку</h2>
-            <label>Автомобиль</label>
-            <div class="car-grid" id="bossCars"></div>
-            <label for="bossProblem">Описание поломки</label>
-            <textarea class="field" id="bossProblem" maxlength="300" placeholder="Опишите неисправность…"></textarea>
-            <button class="primary full" id="bossAdd">Создать заявку</button>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-</section>
-
-<section id="driverView" hidden>
-  <div class="driver-wrap">
-    <div class="driver-head">
-      <div><div class="brand">POL<text style="color:white">OMKI</text></div><h1>Кабинет водителя</h1><div class="muted" style="font-size:12px">Сообщение о неисправности</div></div>
-      <button class="ghost" id="driverLogout">Выйти</button>
-    </div>
-    <section class="driver-card">
-      <h2>Новая заявка</h2>
-      <label>1. Выбери автомобиль</label>
-      <div class="driver-car-grid" id="driverCars"></div>
-      <label for="driverProblem">2. Что случилось?</label>
-      <textarea class="field" id="driverProblem" maxlength="300" placeholder="Напиши, что сломалось или требует внимания…"></textarea>
-      <button class="primary full" id="driverSend">Отправить заявку</button>
-    </section>
-    <section class="driver-card">
-      <h2>Мои последние заявки</h2>
-      <div id="driverRecent"><div class="empty">Заявок пока нет</div></div>
-    </section>
-  </div>
-</section>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';
-const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';
-const ADMINS=['max@sklad.test','boss@sklad.test'];
-const CARS=['ЛТшка','Мерс','Опель','Рено'];
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
 
-const $=id=>document.getElementById(id);
-let db=null,currentUser=null,isBoss=false;
-let rows=[],bossCar='',driverCar='',activeFilter='all',msgTimer=null;
+const GROUND_Y = 335;
+let state = {};
 
-function say(message){
-  const box=$('msg');
-  box.textContent=message;
-  box.hidden=false;
-  clearTimeout(msgTimer);
-  msgTimer=setTimeout(()=>box.hidden=true,3500);
-}
-function node(tag,text,className){
-  const el=document.createElement(tag);
-  el.textContent=text;
-  if(className)el.className=className;
-  return el;
-}
-function formatDate(value){
-  if(!value)return '';
-  return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-}
-function makeCarButtons(containerId,mode){
-  const box=$(containerId);
-  box.replaceChildren();
-  CARS.forEach(car=>{
-    const b=node('button',car,'car-btn');
-    b.type='button';
-    b.onclick=()=>{
-      if(mode==='boss')bossCar=car;
-      else driverCar=car;
-      [...box.children].forEach(x=>x.classList.toggle('selected',x===b));
-    };
-    box.append(b);
-  });
-}
-function showView(view){
-  $('loginView').hidden=view!=='login';
-  $('bossView').hidden=view!=='boss';
-  $('driverView').hidden=view!=='driver';
-}
-async function loadRows(){
-  if(!db||!currentUser)return;
-  const {data,error}=await db.from('polomki')
-    .select('*').order('done').order('id',{ascending:false}).limit(100);
-  if(error){say('Ошибка загрузки: '+error.message);return}
-  rows=data||[];
-  renderBoss();
-  renderDriver();
-}
-function renderBoss(){
-  const open=rows.filter(x=>!x.done).length;
-  const done=rows.filter(x=>x.done).length;
-  $('openCount').textContent=open;
-  $('doneCount').textContent=done;
-  $('allCount').textContent=rows.length;
-  const filtered=rows.filter(x=>activeFilter==='trash'?!!x.deleted:!x.deleted&&(activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done)));
-  const list=$('bossList');
-  list.replaceChildren();
-  if(!filtered.length){
-    list.append(node('div','Заявок в этом разделе пока нет','empty'));
-    return;
-  }
-  filtered.forEach(item=>{
-    const row=node('div','','request');
-    const info=node('div','','request-main');
-    info.append(node('div',item.car||'Автомобиль','request-car'));
-    info.append(node('div',item.problem||'Без описания','request-problem'));
-    info.append(node('div',formatDate(item.created_at),'request-date'));
-    const actions=node('div','','request-actions');
-    if(activeFilter==='trash'){
-  actions.append(node('span','В корзине','status'));
-  const restore=node('button','Восстановить','smallbtn');
-  restore.type='button';
-  restore.onclick=()=>setDeleted(item,false);
-  const remove=node('button','Удалить навсегда','smallbtn');
-  remove.type='button';
-  remove.onclick=()=>deleteForever(item);
-  actions.append(restore,remove);
-}else{
-  actions.append(node('span',item.done?'Выполнено':'Ожидает','status'+(item.done?' done':'')));
-  const button=node('button',item.done?'Вернуть в работу':'Отметить готовой','smallbtn');
-  button.type='button';
-  button.onclick=()=>changeStatus(item);
-  actions.append(button);
-  if(item.done){
-    const trash=node('button','В корзину','smallbtn');
-    trash.type='button';
-    trash.onclick=()=>setDeleted(item,true);
-    actions.append(trash);
-  }
-    }
-    row.append(info,actions);
-    list.append(row);
-  });
-}
-async function setDeleted(item,deleted){
-  if(!item.done){
-    say('В корзину можно отправить только выполненную заявку');
-    return;
-  }
-  const {error}=await db.from('polomki')
-    .update({deleted}).eq('id',item.id);
-  if(error){
-    say('Ошибка: '+error.message);
-    return;
-  }
-  say(deleted?'Заявка перемещена в корзину':'Заявка восстановлена');
-  await loadRows();
-}
-
-async function deleteForever(item){
-  if(!confirm('Удалить заявку навсегда? Восстановить её будет нельзя.'))return;
-  const {error}=await db.from('polomki')
-    .delete().eq('id',item.id);
-  if(error){
-    say('Ошибка удаления: '+error.message);
-    return;
-  }
-  say('Заявка удалена навсегда');
-  await loadRows();
-}
-
-async function changeStatus(item){
-  const {error}=await db.from('polomki')
-    .update({done:!item.done}).eq('id',item.id);
-  if(error){
-    say('Не удалось изменить статус: '+error.message);
-    return;
-  }
-  say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
-  await loadRows();
-}
-function renderDriver(){
-  const list=$('driverRecent');
-  list.replaceChildren();
-  const visible=rows.filter(x=>!x.deleted);
-  if(!visible.length){
-    list.append(node('div','Заявок пока нет','empty'));
-    return;
-  }
-  visible.slice(0,8).forEach(item=>{
-    const wrap=node('div','','recent-item');
-    const top=node('div','','recent-top');
-    top.append(node('span',item.car||'Автомобиль'));
-    top.append(node('span',item.done?'✓ Готово':'● Ожидает','status'+(item.done?' done':'')));
-    wrap.append(top);
-    wrap.append(node('div',item.problem||'','recent-text'));
-    wrap.append(node('div',formatDate(item.created_at),'recent-date'));
-    list.append(wrap);
-  });
-}
-async function sendRequest(car,problem){
-  if(!car){say('Сначала выбери автомобиль');return false}
-  if(!problem.trim()){say('Напиши, что случилось');return false}
-  const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
-  if(error){say('Не удалось отправить: '+error.message);return false}
-  say('Заявка отправлена');
-  await loadRows();
-  return true;
-}
-async function start(){
-  const {data:{session},error}=await db.auth.getSession();
-  if(error){say(error.message);return}
-  if(!session){
-    currentUser=null;
-    showView('login');
-    return;
-  }
-  currentUser=session.user;
-  isBoss=ADMINS.includes((currentUser.email||'').toLowerCase());
-  if(isBoss){
-    $('userEmail').textContent=currentUser.email||'';
-    showView('boss');
-    makeCarButtons('bossCars','boss');
-  }else{
-    showView('driver');
-    makeCarButtons('driverCars','driver');
-  }
-  await loadRows();
-}
-
-$('loginForm').onsubmit=async e=>{
-  e.preventDefault();
-  const button=e.submitter;
-  button.disabled=true;
-  button.textContent='Входим…';
-  const {error}=await db.auth.signInWithPassword({
-    email:$('email').value.trim(),
-    password:$('password').value
-  });
-  button.disabled=false;
-  button.textContent='Войти в систему';
-  if(error){say('Ошибка входа: '+error.message);return}
-  $('password').value='';
-  await start();
-};
-$('bossAdd').onclick=async()=>{
-  const ok=await sendRequest(bossCar,$('bossProblem').value);
-  if(ok){$('bossProblem').value='';bossCar='';makeCarButtons('bossCars','boss')}
-};
-$('driverSend').onclick=async()=>{
-  const button=$('driverSend');
-  button.disabled=true;
-  const ok=await sendRequest(driverCar,$('driverProblem').value);
-  button.disabled=false;
-  if(ok){$('driverProblem').value='';driverCar='';makeCarButtons('driverCars','driver')}
-};
-document.querySelectorAll('[data-filter]').forEach(button=>{
-  button.onclick=()=>{
-    activeFilter=button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));
-    renderBoss();
+function resetSimulation() {
+  state = {
+    time: 0,
+    restartTimer: 0,
+    roadOffset: 0,
+    speed: 7.5,
+    broken: false,
+    stopped: false,
+    vanX: 160,
+    vanY: GROUND_Y,
+    vanAngle: 0,
+    vanAngularVel: 0,
+    rearWheelOffsetX: 395,
+    frontWheelOffsetX: 92,
+    wheelRadius: 34,
+    wheelRotation: 0,
+    looseWheel: {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      vAngle: 0
+    },
+    sparks: []
   };
-});
-$('refreshBtn').onclick=loadRows;
-async function logout(){
-  await db.auth.signOut();
-  rows=[];
-  currentUser=null;
-  showView('login');
 }
-$('bossLogout').onclick=logout;
-$('driverLogout').onclick=logout;
 
-if(!window.supabase){
-  say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету.');
-}else{
-  db=window.supabase.createClient(URL_BASE,KEY);
-  start();
-  setInterval(()=>{
-    if(currentUser&&!document.hidden)loadRows();
-  },20000);
-  document.addEventListener('visibilitychange',()=>{
-    if(currentUser&&!document.hidden)loadRows();
+function drawWheel(x, y, radius, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  // Шина
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = '#22252a';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#111317';
+  ctx.stroke();
+
+  // Профиль боковины
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+  ctx.strokeStyle = '#343942';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Диск
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.56, 0, Math.PI * 2);
+  ctx.fillStyle = '#cfd4dc';
+  ctx.fill();
+
+  // Отверстия
+  ctx.fillStyle = '#5c6470';
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(
+      Math.cos(a) * radius * 0.36,
+      Math.sin(a) * radius * 0.36,
+      2.6, 0, Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  // Ступица
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#8b939e';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawVanBody() {
+  ctx.save();
+
+  const pivotX = state.vanX + state.rearWheelOffsetX;
+  const pivotY = state.vanY - state.wheelRadius;
+
+  ctx.translate(pivotX, pivotY);
+  ctx.rotate(state.vanAngle);
+  ctx.translate(-state.rearWheelOffsetX, state.wheelRadius);
+
+  // Вибрация двигателя
+  const jitterY = !state.stopped
+    ? Math.sin(state.time * 0.9) * 0.8 : 0;
+
+  ctx.translate(0, jitterY);
+
+  // Тень
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(30, -26, 480, 10);
+
+  // Основной кузов
+  ctx.beginPath();
+  ctx.moveTo(12, -32);
+  ctx.lineTo(12, -68);
+  ctx.quadraticCurveTo(18, -76, 72, -98);
+  ctx.lineTo(122, -162);
+  ctx.quadraticCurveTo(138, -176, 165, -176);
+  ctx.lineTo(525, -176);
+  ctx.quadraticCurveTo(535, -176, 536, -162);
+  ctx.lineTo(536, -32);
+  ctx.lineTo(12, -32);
+  ctx.closePath();
+
+  ctx.fillStyle = '#f8f9fa';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#aeb6bf';
+  ctx.stroke();
+
+  // Колесные арки
+  const drawArch = (cx) => {
+    ctx.beginPath();
+    ctx.arc(cx, -32, 39, Math.PI, 0, false);
+    ctx.fillStyle = '#1b1f27';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#d5d9df';
+    ctx.stroke();
+  };
+
+  drawArch(state.frontWheelOffsetX);
+  drawArch(state.rearWheelOffsetX);
+
+  // Передний бампер
+  ctx.beginPath();
+  ctx.moveTo(8, -30);
+  ctx.lineTo(8, -56);
+  ctx.quadraticCurveTo(12, -62, 46, -60);
+  ctx.lineTo(54, -44);
+  ctx.lineTo(54, -30);
+  ctx.closePath();
+  ctx.fillStyle = '#5c626a';
+  ctx.fill();
+
+  // Задний бампер
+  ctx.fillStyle = '#5c626a';
+  ctx.fillRect(518, -44, 20, 14);
+
+  // Передняя фара
+  ctx.beginPath();
+  ctx.moveTo(13, -68);
+  ctx.lineTo(44, -68);
+  ctx.lineTo(38, -57);
+  ctx.lineTo(11, -57);
+  ctx.closePath();
+  ctx.fillStyle = '#dfe4ea';
+  ctx.fill();
+  ctx.strokeStyle = '#9aa1ab';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Окно водительской двери
+  ctx.beginPath();
+  ctx.moveTo(82, -98);
+  ctx.lineTo(126, -155);
+  ctx.lineTo(156, -155);
+  ctx.lineTo(156, -98);
+  ctx.closePath();
+
+  const glassGrad = ctx.createLinearGradient(82, -155, 156, -98);
+  glassGrad.addColorStop(0, '#cfd6df');
+  glassGrad.addColorStop(1, '#8d96a3');
+
+  ctx.fillStyle = glassGrad;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#3a3f47';
+  ctx.stroke();
+
+  // Стойка форточки
+  ctx.beginPath();
+  ctx.moveTo(106, -129);
+  ctx.lineTo(106, -98);
+  ctx.strokeStyle = '#3a3f47';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Контур водительской двери
+  ctx.strokeStyle = '#c5ccd4';
+  ctx.lineWidth = 1.2;
+
+  ctx.beginPath();
+
+  ctx.moveTo(76, -98);
+  ctx.lineTo(76, -33);
+
+  ctx.moveTo(76, -98);
+  ctx.lineTo(162, -98);
+
+  ctx.moveTo(162, -98);
+  ctx.lineTo(162, -33);
+
+  ctx.stroke();
+
+  // Остальные двери и штамповки
+  ctx.strokeRect(168, -158, 118, 125);
+  ctx.strokeRect(176, -150, 102, 50);
+  ctx.strokeRect(298, -150, 110, 50);
+  ctx.strokeRect(418, -150, 106, 50);
+
+  // Ручки
+  ctx.fillStyle = '#2d3138';
+  ctx.fillRect(138, -86, 16, 5);
+  ctx.fillRect(175, -86, 16, 5);
+
+  // Зеркало
+  ctx.fillStyle = '#2d3138';
+  ctx.fillRect(80, -112, 10, 16);
+
+  // Повторитель поворотника
+  ctx.fillStyle = '#f39c12';
+  ctx.fillRect(68, -82, 8, 5);
+
+  // Боковые габариты
+  const markers = [220, 350, 470];
+
+  markers.forEach(mx => {
+    ctx.fillStyle = '#f39c12';
+    ctx.fillRect(mx, -43, 10, 5);
+    ctx.strokeStyle = '#b9770e';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(mx, -43, 10, 5);
+  });
+
+  // ПОВТОРНАЯ ОТРИСОВКА АРОК
+  // Перекрываем линии дверей внутри чёрной области
+  const redrawArch = (cx) => {
+    ctx.beginPath();
+    ctx.arc(cx, -32, 37.5, Math.PI, 0, false);
+    ctx.fillStyle = '#1b1f27';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, -32, 39, Math.PI, 0, false);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#d5d9df';
+    ctx.stroke();
+  };
+
+  redrawArch(state.frontWheelOffsetX);
+  redrawArch(state.rearWheelOffsetX);
+
+  // Задний фонарь
+  ctx.fillStyle = '#f1c40f';
+  ctx.fillRect(531, -76, 5, 10);
+
+  ctx.fillStyle = '#e74c3c';
+  ctx.fillRect(531, -66, 5, 18);
+
+  ctx.restore();
+}
+
+function spawnSparks(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    state.sparks.push({
+      x: x + (Math.random() - 0.5) * 14,
+      y: y - 2,
+      vx: -Math.random() * 6 - 1,
+      vy: -Math.random() * 5 - 1,
+      life: 1,
+      decay: 0.03 + Math.random() * 0.04
+    });
+  }
+}
+
+function update() {
+  state.time++;
+
+  if (!state.stopped) {
+    state.roadOffset =
+      (state.roadOffset + state.speed) % 80;
+
+    state.wheelRotation +=
+      state.speed / state.wheelRadius;
+  }
+
+  // Отрыв колеса через 2,5 секунды
+  if (!state.broken && state.time === 150) {
+    state.broken = true;
+
+    state.looseWheel.x =
+      state.vanX + state.frontWheelOffsetX;
+
+    state.looseWheel.y =
+      state.vanY - state.wheelRadius;
+
+    state.looseWheel.vx = state.speed * 1.35;
+    state.looseWheel.vy = -3.5;
+    state.looseWheel.vAngle = 0.28;
+  }
+
+  // Падение передней части кузова
+  if (state.broken) {
+    const maxAngle = -0.105;
+
+    if (
+      state.vanAngle > maxAngle ||
+      state.vanAngularVel !== 0
+    ) {
+      state.vanAngularVel -= 0.0042;
+      state.vanAngle += state.vanAngularVel;
+
+      if (state.vanAngle <= maxAngle) {
+        state.vanAngle = maxAngle;
+
+        if (Math.abs(state.vanAngularVel) > 0.012) {
+          state.vanAngularVel =
+            -state.vanAngularVel * 0.35;
+
+          spawnSparks(
+            state.vanX + 35,
+            GROUND_Y,
+            18
+          );
+        } else {
+          state.vanAngularVel = 0;
+        }
+      }
+    }
+
+    // Торможение
+    if (state.speed > 0) {
+      state.speed = Math.max(0, state.speed - 0.065);
+
+      if (
+        state.vanAngle <= maxAngle + 0.01 &&
+        state.speed > 0.6 &&
+        Math.random() < 0.7
+      ) {
+        spawnSparks(
+          state.vanX + 32,
+          GROUND_Y,
+          2
+        );
+      }
+    } else {
+      state.stopped = true;
+    }
+
+    // Физика отдельного колеса
+    const lw = state.looseWheel;
+
+    lw.x += lw.vx;
+    lw.y += lw.vy;
+    lw.vy += 0.45;
+    lw.angle += lw.vAngle;
+
+    if (lw.y >= GROUND_Y - state.wheelRadius) {
+      lw.y = GROUND_Y - state.wheelRadius;
+
+      if (Math.abs(lw.vy) > 1.2) {
+        lw.vy = -lw.vy * 0.45;
+      } else {
+        lw.vy = 0;
+      }
+
+      lw.vx *= 0.992;
+      lw.vAngle = lw.vx / state.wheelRadius;
+    }
+  }
+
+  // Перезапуск цикла
+  if (state.stopped) {
+    state.restartTimer++;
+
+    if (state.restartTimer > 120) {
+      resetSimulation();
+    }
+  }
+
+  // Обновление искр
+  for (let i = state.sparks.length - 1; i >= 0; i--) {
+    const s = state.sparks[i];
+
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vy += 0.25;
+    s.life -= s.decay;
+
+    if (s.life <= 0) {
+      state.sparks.splice(i, 1);
+    }
+  }
+}
+
+function draw() {
+  // Фон
+  ctx.fillStyle = '#12151c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Дорога
+  ctx.fillStyle = '#1e222b';
+  ctx.fillRect(
+    0,
+    GROUND_Y,
+    canvas.width,
+    canvas.height - GROUND_Y
+  );
+
+  // Кромка асфальта
+  ctx.fillStyle = '#383f4d';
+  ctx.fillRect(0, GROUND_Y, canvas.width, 3);
+
+  // Разметка
+  ctx.fillStyle = '#4b5363';
+
+  for (let x = -state.roadOffset; x < canvas.width; x += 80) {
+    ctx.fillRect(x, GROUND_Y + 34, 42, 4);
+  }
+
+  // Кузов
+  drawVanBody();
+
+  // Заднее колесо
+  drawWheel(
+    state.vanX + state.rearWheelOffsetX,
+    state.vanY - state.wheelRadius,
+    state.wheelRadius,
+    state.wheelRotation
+  );
+
+  // Переднее колесо до отрыва
+  if (!state.broken) {
+    drawWheel(
+      state.vanX + state.frontWheelOffsetX,
+      state.vanY - state.wheelRadius,
+      state.wheelRadius,
+      state.wheelRotation
+    );
+  }
+
+  // Отдельное колесо после отрыва
+  if (state.broken) {
+    drawWheel(
+      state.looseWheel.x,
+      state.looseWheel.y,
+      state.wheelRadius,
+      state.looseWheel.angle
+    );
+  }
+
+  // Искры
+  state.sparks.forEach(s => {
+    ctx.save();
+    ctx.globalAlpha = s.life;
+    ctx.fillStyle = '#ffad42';
+
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   });
 }
+
+function animate() {
+  update();
+  draw();
+  requestAnimationFrame(animate);
+}
+
+resetSimulation();
+animate();
 </script>
 </body>
 </html>
-
