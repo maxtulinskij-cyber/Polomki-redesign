@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -6,401 +6,120 @@
 <meta name="theme-color" content="#111820">
 <title>Поломки — рабочая система</title>
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Polomki%22%2C%22short_name%22%3A%22Polomki%22%2C%22start_url%22%3A%22https://maxtulinskij-cyber.github.io/Polomki-redesign/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23111820%22%2C%22theme_color%22%3A%22%23111820%22%7D">
-
 <style>
-:root{
-  color-scheme:light;
-  --bg:#eef3ff;
-  --panel:#fff;
-  --panel2:#f5f7ff;
-  --line:#d5def5;
-  --text:#17213d;
-  --muted:#5d6885;
-  --accent:#ff7a1a;
-  --green:#0f8f62;
-  --red:#d63c4a
-}
+:root{color-scheme:dark;--bg:#111820;--panel:#1a2530;--panel2:#202d39;--line:#30404d;--text:#edf2f5;--muted:#91a0ac;--accent:#e5a52c;--green:#36b581;--red:#e16b67}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font:15px/1.45 system-ui,-apple-system,sans-serif
-}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
-
-#msg{
-  position:fixed;
-  z-index:20;
-  top:12px;
-  left:50%;
-  transform:translateX(-50%);
-  max-width:calc(100% - 28px);
-  padding:11px 16px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:#17213d;
-  color:white;
-  box-shadow:0 8px 30px #0006
-}
-
-.login-wrap{
-  min-height:100dvh;
-  display:grid;
-  place-items:center;
-  padding:20px;
-  background:linear-gradient(160deg,#2447d8,#6a3fd1)
-}
-.login-card{
-  width:min(100%,390px);
-  padding:30px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:18px;
-  box-shadow:0 8px 24px #2447d81f
-}
-.brand{
-  font-size:13px;
-  letter-spacing:2px;
-  color:#2447d8;
-  font-weight:800
-}
+#msg{position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:#263542;color:white;box-shadow:0 8px 30px #0006}
+.login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(100%,390px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.brand{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:800}
 .login-card h1{font-size:27px;margin:12px 0 5px}
 .muted{color:var(--muted)}
-.field{
-  width:100%;
-  padding:13px 14px;
-  background:#f5f7ff;
-  color:var(--text);
-  border:1px solid var(--line);
-  border-radius:10px;
-  outline:none;
-  margin:7px 0
-}
-.field:focus{border-color:#2447d8}
-.primary{
-  background:var(--accent);
-  color:#17213d;
-  border:0;
-  border-radius:10px;
-  padding:13px 17px;
-  font-weight:800
-}
-.primary:disabled{opacity:.6;cursor:wait}
+.field{width:100%;padding:13px 14px;background:#111a22;color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none;margin:7px 0}
+.field:focus{border-color:var(--accent)}
+.primary{background:var(--accent);color:#17202a;border:0;border-radius:10px;padding:13px 17px;font-weight:800}
 .full{width:100%;margin-top:12px}
-
 .shell{min-height:100dvh}
-.topbar{
-  height:66px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 26px;
-  background:#2447d8;
-  position:sticky;
-  top:0;
-  z-index:5;
-  color:#fff
-}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#151f28;position:sticky;top:0;z-index:5}
 .topbrand{font-size:14px;font-weight:800;letter-spacing:1.5px}
-.topbrand span{color:#ffc247}
-.userline{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  color:#fff;
-  font-size:13px
-}
-.ghost{
-  background:transparent;
-  color:#fff;
-  border:1px solid #ffffff66;
-  border-radius:9px;
-  padding:8px 12px
-}
-.ghost:hover{border-color:var(--accent)}
-
-.layout{
-  display:grid;
-  grid-template-columns:220px minmax(0,1fr);
-  min-height:calc(100dvh - 66px)
-}
-.sidebar{
-  padding:25px 15px;
-  border-right:1px solid var(--line);
-  background:#fff
-}
-.side-label{
-  font-size:10px;
-  letter-spacing:1.5px;
-  color:#71818e;
-  font-weight:800;
-  padding:0 10px;
-  margin-bottom:12px
-}
-.navitem{
-  padding:11px 12px;
-  border-radius:9px;
-  color:var(--muted);
-  margin:4px 0;
-  font-size:14px
-}
-.navitem.active{
-  background:#e3e9ff;
-  color:#2447d8;
-  border-color:#2447d8
-}
-.main{
-  padding:28px;
-  max-width:1450px;
-  width:100%;
-  margin:0 auto
-}
-.pagehead{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:16px;
-  margin-bottom:24px
-}
+.topbrand span{color:var(--accent)}
+.userline{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100dvh - 66px)}
+.sidebar{padding:25px 15px;border-right:1px solid var(--line);background:#151f28}
+.side-label{font-size:10px;letter-spacing:1.5px;color:#71818e;font-weight:800;padding:0 10px;margin-bottom:12px}
+.navitem{padding:11px 12px;border-radius:9px;color:#aebbc4;margin:4px 0;font-size:14px}
+.navitem.active{background:#2b3540;color:var(--accent)}
+.main{padding:28px;max-width:1450px;width:100%;margin:0 auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
 .pagehead h1{font-size:25px;margin:0 0 5px}
 .pagehead p{margin:0;color:var(--muted);font-size:13px}
-
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
-  margin-bottom:22px
-}
-.stat{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:17px;
-  box-shadow:0 8px 24px #2447d81f;
-  border-top:5px solid #2447d8
-}
-.stat:nth-child(1){border-top-color:var(--accent)}
-.stat:nth-child(2){border-top-color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
 .stat-label{color:var(--muted);font-size:12px}
 .stat-number{font-size:29px;font-weight:750;margin-top:5px}
-.stat-number.amber{color:#c45500}
+.stat-number.amber{color:var(--accent)}
 .stat-number.green{color:var(--green)}
-
-.columns{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 310px;
-  gap:18px;
-  align-items:start
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:13px;
-  overflow:hidden;
-  box-shadow:0 8px 24px #2447d81f
-}
-.panel-head{
-  padding:17px 18px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px
-}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panel-head{padding:17px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-head h2{font-size:15px;margin:0}
 .filters{display:flex;gap:6px}
-.filter{
-  background:transparent;
-  border:1px solid var(--line);
-  color:var(--muted);
-  padding:7px 10px;
-  border-radius:8px;
-  font-size:12px
-}
-.filter.active{
-  background:#e3e9ff;
-  color:#2447d8;
-  border-color:#2447d8
-}
-.request{
-  padding:16px 18px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  justify-content:space-between;
-  gap:14px;
-  align-items:center
-}
+.filter{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 10px;border-radius:8px;font-size:12px}
+.filter.active{background:#35404a;color:var(--accent);border-color:#59616a}
+.request{padding:16px 18px;border-bottom:1px solid #2b3944;display:flex;justify-content:space-between;gap:14px;align-items:center}
 .request:last-child{border-bottom:0}
 .request-main{min-width:0}
 .request-car{font-weight:750;font-size:14px}
 .request-problem{margin-top:4px;overflow-wrap:anywhere}
 .request-date{font-size:11px;color:var(--muted);margin-top:6px}
-.status{
-  font-size:11px;
-  padding:5px 8px;
-  border-radius:20px;
-  white-space:nowrap;
-  background:#ffe8d6;
-  color:#a84600
-}
-.status.done{background:#d9f5e8;color:#0b7350}
-.smallbtn{
-  border:1px solid var(--line);
-  background:#f5f7ff;
-  color:var(--text);
-  border-radius:8px;
-  padding:8px 10px;
-  font-size:12px;
-  white-space:nowrap
-}
+.status{font-size:11px;padding:5px 8px;border-radius:20px;white-space:nowrap;background:#482b2b;color:#f08d86}
+.status.done{background:#1e4438;color:#69d3a6}
+.smallbtn{border:1px solid var(--line);background:#263541;color:var(--text);border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap}
 .smallbtn:hover,.ghost:hover{border-color:var(--accent)}
-.empty{
-  padding:35px 15px;
-  text-align:center;
-  color:var(--muted);
-  font-size:13px
-}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px}
 .addbox{padding:17px}
 .addbox h2{font-size:15px;margin:0 0 12px}
-.addbox label{
-  font-size:12px;
-  color:var(--muted);
-  display:block;
-  margin-top:12px
-}
+.addbox label{font-size:12px;color:var(--muted);display:block;margin-top:12px}
 .addbox textarea{resize:vertical;min-height:100px}
-.car-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
-  margin-top:7px
-}
-.car-btn{
-  background:#f5f7ff;
-  border:1px solid var(--line);
-  color:var(--text);
-  padding:11px 5px;
-  border-radius:8px
-}
-.car-btn.selected{
-  border-color:#2447d8;
-  background:#2447d8;
-  color:#fff
-}
-
-.driver-wrap{
-  max-width:650px;
-  margin:0 auto;
-  padding:25px 17px 50px
-}
-.driver-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:25px
-}
+.car-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.car-btn{background:#111a22;border:1px solid var(--line);color:var(--text);padding:11px 5px;border-radius:8px}
+.car-btn.selected{border-color:var(--accent);background:#49391e;color:#ffd27b}
+.driver-wrap{max-width:650px;margin:0 auto;padding:25px 17px 50px}
+.driver-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .driver-head h1{font-size:22px;margin:4px 0}
-.driver-card{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:15px;
-  padding:19px;
-  margin-bottom:17px;
-  box-shadow:0 8px 24px #2447d81f
-}
+.driver-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:17px}
 .driver-card h2{font-size:16px;margin:0 0 15px}
-.driver-card label{
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-  margin:14px 0 6px
-}
-.driver-car-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:9px
-}
+.driver-card label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}
+.driver-car-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .driver-car-grid .car-btn{padding:15px 8px;font-weight:700}
 .driver-card textarea{min-height:125px;resize:vertical}
 .recent-item{padding:13px 0;border-bottom:1px solid var(--line)}
 .recent-item:last-child{border:0}
-.recent-top{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-weight:700
-}
+.recent-top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
 .recent-text{font-size:13px;margin-top:5px;overflow-wrap:anywhere}
 .recent-date{font-size:11px;color:var(--muted);margin-top:5px}
-
-/* Анимация фургона */
-.van-scene-card{
-  background:#151d29;
-  border:1px solid #34445a;
-  border-radius:15px;
-  padding:12px;
-  margin-bottom:17px;
-  overflow:hidden;
-  box-shadow:0 8px 24px #2447d81f
-}
-.van-scene-heading{
-  color:#dce6f4;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  margin:2px 4px 10px
-}
-.van-scene-subtitle{
-  color:#8191a6;
-  font-size:11px;
-  margin:-5px 4px 10px
-}
-#breakdownVanCanvas{
-  width:100%;
-  height:auto;
-  display:block;
-  background:#12151c;
-  border-radius:10px;
-  border:1px solid #262c36
-}
-
-@media(max-width:900px){
-  .columns{grid-template-columns:1fr}
-  .layout{grid-template-columns:1fr}
-  .sidebar{display:none}
-  .main{padding:20px}
-  .topbar{padding:0 16px}
-}
-@media(max-width:560px){
-  .topbar{height:58px}
-  .userline{gap:8px}
-  .userline #userEmail{display:none}
-  .main{padding:17px 12px}
-  .pagehead h1{font-size:22px}
-  .stats{gap:8px}
-  .stat{padding:12px}
-  .stat-number{font-size:24px}
-  .stat-label{font-size:11px}
-  .panel-head{padding:13px 12px;flex-wrap:wrap}
-  .request{padding:14px 12px;align-items:flex-start}
-  .request-actions{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:8px
-  }
-  .filters{width:100%}
-  .filter{flex:1}
-  .driver-wrap{padding:20px 13px 40px}
-  .van-scene-card{padding:8px}
-}
+/* Анимация фургона — стили изолированы от остального приложения */
+.van-scene-card{margin:0 0 17px;padding:12px;background:#172131;border:1px solid #30415b;border-radius:15px;overflow:hidden}
+.van-scene-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 2px 9px;color:#eaf0fa;font-size:12px;font-weight:750;letter-spacing:.4px}
+.van-scene-title span:last-child{color:#a9b8cc;font-weight:500;font-size:11px}
+#breakdownVanCanvas,#bossRepairCanvas{width:100%;height:auto;display:block;background:#12151c;border:1px solid #262c36;border-radius:10px;aspect-ratio:960/420}
+.boss-repair-card{margin:0 0 22px;padding:12px;background:#172131;border:1px solid #30415b;border-radius:15px;overflow:hidden}
+.boss-repair-title{margin:0 2px 9px;color:#eaf0fa;font-size:12px;font-weight:750;letter-spacing:.4px}
+@media(max-width:560px){.boss-repair-card{padding:8px;margin-bottom:14px}}
+@media(max-width:900px){.columns{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px}.topbar{padding:0 16px}}
+@media(max-width:560px){.topbar{height:58px}.userline{gap:8px}.userline #userEmail{display:none}.main{padding:17px 12px}.pagehead h1{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat-number{font-size:24px}.stat-label{font-size:11px}.panel-head{padding:13px 12px;flex-wrap:wrap}.request{padding:14px 12px;align-items:flex-start}.request-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.filters{width:100%}.filter{flex:1}.driver-wrap{padding:20px 13px 40px}.van-scene-card{padding:8px;margin-bottom:14px}.van-scene-title{font-size:11px}}
+</style>
+<style>
+:root{color-scheme:light;--bg:#eef3ff;--panel:#fff;--panel2:#f5f7ff;--line:#d5def5;--text:#17213d;--muted:#5d6885;--accent:#ff7a1a;--green:#0f8f62;--red:#d63c4a}
+.login-wrap{background:linear-gradient(160deg,#2447d8,#6a3fd1)}
+.login-card,.driver-card,.panel,.stat{box-shadow:0 8px 24px #2447d81f}
+.topbar{background:#2447d8;border:0;color:#fff}
+.topbar .topbrand span{color:#ffc247}
+.topbar .userline,.topbar .ghost{color:#fff}
+.topbar .ghost{border-color:#ffffff66}
+.sidebar{background:#fff}
+.navitem{color:var(--muted)}
+.navitem.active,.filter.active{background:#e3e9ff;color:#2447d8;border-color:#2447d8}
+.field,.car-btn,.smallbtn{background:#f5f7ff;color:var(--text)}
+.field:focus{border-color:#2447d8}
+.primary{background:var(--accent);color:#17213d}
+.car-btn.selected{background:#2447d8;border-color:#2447d8;color:#fff}
+.stat{border-top:5px solid #2447d8}
+.stat:nth-child(1){border-top-color:var(--accent)}
+.stat:nth-child(2){border-top-color:var(--green)}
+.stat-number.amber{color:#c45500}
+.request{border-color:var(--line)}
+.status{background:#ffe8d6;color:#a84600}
+.status.done{background:#d9f5e8;color:#0b7350}
+#driverView .brand,#driverView .brand text{color:#2447d8!important}
+#msg{background:#17213d}
 </style>
 </head>
-
 <body>
 <div id="msg" hidden role="status"></div>
 
@@ -418,47 +137,30 @@ button{cursor:pointer}
 <section id="bossView" class="shell" hidden>
   <header class="topbar">
     <div class="topbrand">POL<span>OMKI</span> / CONTROL</div>
-    <div class="userline">
-      <span id="userEmail"></span>
-      <button class="ghost" id="bossLogout">Выйти</button>
-    </div>
+    <div class="userline"><span id="userEmail"></span><button class="ghost" id="bossLogout">Выйти</button></div>
   </header>
-
   <div class="layout">
     <aside class="sidebar">
       <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <div class="navitem active">▦ &nbsp; Диспетчерская</div>
       <div class="navitem">▤ &nbsp; Заявки автопарка</div>
       <div class="navitem">◷ &nbsp; История</div>
-      <div style="margin-top:35px;padding:10px;color:#71818e;font-size:11px">
-        СИСТЕМА УЧЁТА ПОЛОМОК
-      </div>
+      <div style="margin-top:35px;padding:10px;color:#71818e;font-size:11px">СИСТЕМА УЧЁТА ПОЛОМОК</div>
     </aside>
-
     <main class="main">
       <div class="pagehead">
-        <div>
-          <h1>Диспетчерская</h1>
-          <p>Заявки и состояние автопарка</p>
-        </div>
+        <div><h1>Диспетчерская</h1><p>Заявки и состояние автопарка</p></div>
         <button class="ghost" id="refreshBtn">↻ Обновить</button>
       </div>
-
       <div class="stats">
-        <div class="stat">
-          <div class="stat-label">Ожидают ремонта</div>
-          <div class="stat-number amber" id="openCount">—</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Выполнено</div>
-          <div class="stat-number green" id="doneCount">—</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Всего заявок</div>
-          <div class="stat-number" id="allCount">—</div>
-        </div>
+        <div class="stat"><div class="stat-label">Ожидают ремонта</div><div class="stat-number amber" id="openCount">—</div></div>
+        <div class="stat"><div class="stat-label">Выполнено</div><div class="stat-number green" id="doneCount">—</div></div>
+        <div class="stat"><div class="stat-label">Всего заявок</div><div class="stat-number" id="allCount">—</div></div>
       </div>
-
+      <section class="boss-repair-card" aria-label="Анимация ремонта фургона">
+        <div class="boss-repair-title">РЕМОНТ АВТОПАРКА · МЕХАНИК УСТРАНЯЕТ НЕИСПРАВНОСТЬ</div>
+        <canvas id="bossRepairCanvas" width="960" height="420"></canvas>
+      </section>
       <div class="columns">
         <section class="panel">
           <div class="panel-head">
@@ -470,11 +172,8 @@ button{cursor:pointer}
               <button class="filter" data-filter="trash">Корзина</button>
             </div>
           </div>
-          <div id="bossList">
-            <div class="empty">Загрузка заявок…</div>
-          </div>
+          <div id="bossList"><div class="empty">Загрузка заявок…</div></div>
         </section>
-
         <section class="panel">
           <div class="addbox">
             <h2>＋ Добавить заявку</h2>
@@ -493,21 +192,13 @@ button{cursor:pointer}
 <section id="driverView" hidden>
   <div class="driver-wrap">
     <div class="driver-head">
-      <div>
-        <div class="brand">POL<span style="color:#2447d8">OMKI</span></div>
-        <h1>Кабинет водителя</h1>
-        <div class="muted" style="font-size:12px">Сообщение о неисправности</div>
-      </div>
-      <button class="ghost" id="driverLogout" style="color:#5d6885;border-color:#d5def5">Выйти</button>
+      <div><div class="brand">POL<text style="color:white">OMKI</text></div><h1>Кабинет водителя</h1><div class="muted" style="font-size:12px">Сообщение о неисправности</div></div>
+      <button class="ghost" id="driverLogout">Выйти</button>
     </div>
-
-    <!-- Анимация фургона -->
-    <section class="van-scene-card">
-      <div class="van-scene-heading">СОСТОЯНИЕ АВТОПАРКА</div>
-      <div class="van-scene-subtitle">Симуляция поломки автомобиля</div>
+    <section class="van-scene-card" aria-label="Анимация фургона">
+      <div class="van-scene-title"><span>СОСТОЯНИЕ АВТОПАРКА</span><span>Симуляция поломки</span></div>
       <canvas id="breakdownVanCanvas" width="960" height="420"></canvas>
     </section>
-
     <section class="driver-card">
       <h2>Новая заявка</h2>
       <label>1. Выбери автомобиль</label>
@@ -516,18 +207,14 @@ button{cursor:pointer}
       <textarea class="field" id="driverProblem" maxlength="300" placeholder="Напиши, что сломалось или требует внимания…"></textarea>
       <button class="primary full" id="driverSend">Отправить заявку</button>
     </section>
-
     <section class="driver-card">
       <h2>Мои последние заявки</h2>
-      <div id="driverRecent">
-        <div class="empty">Заявок пока нет</div>
-      </div>
+      <div id="driverRecent"><div class="empty">Заявок пока нет</div></div>
     </section>
   </div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-
 <script>
 const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';
 const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';
@@ -545,132 +232,81 @@ function say(message){
   clearTimeout(msgTimer);
   msgTimer=setTimeout(()=>box.hidden=true,3500);
 }
-
 function node(tag,text,className){
   const el=document.createElement(tag);
   el.textContent=text;
   if(className)el.className=className;
   return el;
 }
-
 function formatDate(value){
   if(!value)return '';
-  return new Date(value).toLocaleString('ru-RU',{
-    day:'2-digit',
-    month:'2-digit',
-    hour:'2-digit',
-    minute:'2-digit'
-  });
+  return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 }
-
 function makeCarButtons(containerId,mode){
   const box=$(containerId);
   box.replaceChildren();
-
   CARS.forEach(car=>{
     const b=node('button',car,'car-btn');
     b.type='button';
-
     b.onclick=()=>{
       if(mode==='boss')bossCar=car;
       else driverCar=car;
-
-      [...box.children].forEach(x=>{
-        x.classList.toggle('selected',x===b);
-      });
+      [...box.children].forEach(x=>x.classList.toggle('selected',x===b));
     };
-
     box.append(b);
   });
 }
-
 function showView(view){
   $('loginView').hidden=view!=='login';
   $('bossView').hidden=view!=='boss';
   $('driverView').hidden=view!=='driver';
-
   window.polomkiVanAnimation?.setActive(view==='driver');
+  window.polomkiRepairAnimation?.setActive(view==='boss');
 }
-
 async function loadRows(){
   if(!db||!currentUser)return;
-
   const {data,error}=await db.from('polomki')
-    .select('*')
-    .order('done')
-    .order('id',{ascending:false})
-    .limit(100);
-
-  if(error){
-    say('Ошибка загрузки: '+error.message);
-    return;
-  }
-
+    .select('*').order('done').order('id',{ascending:false}).limit(100);
+  if(error){say('Ошибка загрузки: '+error.message);return}
   rows=data||[];
   renderBoss();
   renderDriver();
 }
-
 function renderBoss(){
   const open=rows.filter(x=>!x.done).length;
   const done=rows.filter(x=>x.done).length;
-
   $('openCount').textContent=open;
   $('doneCount').textContent=done;
   $('allCount').textContent=rows.length;
-
-  const filtered=rows.filter(x=>
-    activeFilter==='trash'
-      ?!!x.deleted
-      :!x.deleted&&(activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done))
-  );
-
+  const filtered=rows.filter(x=>activeFilter==='trash'?!!x.deleted:!x.deleted&&(activeFilter==='all'||(activeFilter==='open'?!x.done:!!x.done)));
   const list=$('bossList');
   list.replaceChildren();
-
   if(!filtered.length){
     list.append(node('div','Заявок в этом разделе пока нет','empty'));
     return;
   }
-
   filtered.forEach(item=>{
     const row=node('div','','request');
     const info=node('div','','request-main');
-
     info.append(node('div',item.car||'Автомобиль','request-car'));
     info.append(node('div',item.problem||'Без описания','request-problem'));
     info.append(node('div',formatDate(item.created_at),'request-date'));
-
     const actions=node('div','','request-actions');
-
     if(activeFilter==='trash'){
       actions.append(node('span','В корзине','status'));
-
       const restore=node('button','Восстановить','smallbtn');
       restore.type='button';
       restore.onclick=()=>setDeleted(item,false);
-
       const remove=node('button','Удалить навсегда','smallbtn');
       remove.type='button';
       remove.onclick=()=>deleteForever(item);
-
       actions.append(restore,remove);
     }else{
-      actions.append(node(
-        'span',
-        item.done?'Выполнено':'Ожидает',
-        'status'+(item.done?' done':'')
-      ));
-
-      const button=node(
-        'button',
-        item.done?'Вернуть в работу':'Отметить готовой',
-        'smallbtn'
-      );
+      actions.append(node('span',item.done?'Выполнено':'Ожидает','status'+(item.done?' done':'')));
+      const button=node('button',item.done?'Вернуть в работу':'Отметить готовой','smallbtn');
       button.type='button';
       button.onclick=()=>changeStatus(item);
       actions.append(button);
-
       if(item.done){
         const trash=node('button','В корзину','smallbtn');
         trash.type='button';
@@ -678,134 +314,61 @@ function renderBoss(){
         actions.append(trash);
       }
     }
-
     row.append(info,actions);
     list.append(row);
   });
 }
-
 async function setDeleted(item,deleted){
-  if(!item.done){
-    say('В корзину можно отправить только выполненную заявку');
-    return;
-  }
-
-  const {error}=await db.from('polomki')
-    .update({deleted})
-    .eq('id',item.id);
-
-  if(error){
-    say('Ошибка: '+error.message);
-    return;
-  }
-
+  if(!item.done){say('В корзину можно отправить только выполненную заявку');return;}
+  const {error}=await db.from('polomki').update({deleted}).eq('id',item.id);
+  if(error){say('Ошибка: '+error.message);return;}
   say(deleted?'Заявка перемещена в корзину':'Заявка восстановлена');
   await loadRows();
 }
-
 async function deleteForever(item){
   if(!confirm('Удалить заявку навсегда? Восстановить её будет нельзя.'))return;
-
-  const {error}=await db.from('polomki')
-    .delete()
-    .eq('id',item.id);
-
-  if(error){
-    say('Ошибка удаления: '+error.message);
-    return;
-  }
-
+  const {error}=await db.from('polomki').delete().eq('id',item.id);
+  if(error){say('Ошибка удаления: '+error.message);return;}
   say('Заявка удалена навсегда');
   await loadRows();
 }
-
 async function changeStatus(item){
-  const {error}=await db.from('polomki')
-    .update({done:!item.done})
-    .eq('id',item.id);
-
-  if(error){
-    say('Не удалось изменить статус: '+error.message);
-    return;
-  }
-
+  const {error}=await db.from('polomki').update({done:!item.done}).eq('id',item.id);
+  if(error){say('Не удалось изменить статус: '+error.message);return;}
   say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
   await loadRows();
 }
-
 function renderDriver(){
   const list=$('driverRecent');
   list.replaceChildren();
-
   const visible=rows.filter(x=>!x.deleted);
-
-  if(!visible.length){
-    list.append(node('div','Заявок пока нет','empty'));
-    return;
-  }
-
+  if(!visible.length){list.append(node('div','Заявок пока нет','empty'));return;}
   visible.slice(0,8).forEach(item=>{
     const wrap=node('div','','recent-item');
     const top=node('div','','recent-top');
-
     top.append(node('span',item.car||'Автомобиль'));
-    top.append(node(
-      'span',
-      item.done?'✓ Готово':'● Ожидает',
-      'status'+(item.done?' done':'')
-    ));
-
+    top.append(node('span',item.done?'✓ Готово':'● Ожидает','status'+(item.done?' done':'')));
     wrap.append(top);
     wrap.append(node('div',item.problem||'','recent-text'));
     wrap.append(node('div',formatDate(item.created_at),'recent-date'));
-
     list.append(wrap);
   });
 }
-
 async function sendRequest(car,problem){
-  if(!car){
-    say('Сначала выбери автомобиль');
-    return false;
-  }
-
-  if(!problem.trim()){
-    say('Напиши, что случилось');
-    return false;
-  }
-
-  const {error}=await db.from('polomki').insert({
-    car,
-    problem:problem.trim()
-  });
-
-  if(error){
-    say('Не удалось отправить: '+error.message);
-    return false;
-  }
-
+  if(!car){say('Сначала выбери автомобиль');return false;}
+  if(!problem.trim()){say('Напиши, что случилось');return false;}
+  const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
+  if(error){say('Не удалось отправить: '+error.message);return false;}
   say('Заявка отправлена');
   await loadRows();
   return true;
 }
-
 async function start(){
   const {data:{session},error}=await db.auth.getSession();
-
-  if(error){
-    say(error.message);
-    return;
-  }
-
-  if(!session){
-    currentUser=null;
-    showView('login');
-    return;
-  }
-
+  if(error){say(error.message);return;}
+  if(!session){currentUser=null;showView('login');return;}
   currentUser=session.user;
   isBoss=ADMINS.includes((currentUser.email||'').toLowerCase());
-
   if(isBoss){
     $('userEmail').textContent=currentUser.email||'';
     showView('boss');
@@ -814,579 +377,228 @@ async function start(){
     showView('driver');
     makeCarButtons('driverCars','driver');
   }
-
   await loadRows();
 }
 
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
-
   const button=e.submitter;
   button.disabled=true;
   button.textContent='Входим…';
-
-  const {error}=await db.auth.signInWithPassword({
-    email:$('email').value.trim(),
-    password:$('password').value
-  });
-
+  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
   button.disabled=false;
   button.textContent='Войти в систему';
-
-  if(error){
-    say('Ошибка входа: '+error.message);
-    return;
-  }
-
+  if(error){say('Ошибка входа: '+error.message);return;}
   $('password').value='';
   await start();
 };
-
 $('bossAdd').onclick=async()=>{
   const ok=await sendRequest(bossCar,$('bossProblem').value);
-
-  if(ok){
-    $('bossProblem').value='';
-    bossCar='';
-    makeCarButtons('bossCars','boss');
-  }
+  if(ok){$('bossProblem').value='';bossCar='';makeCarButtons('bossCars','boss');}
 };
-
 $('driverSend').onclick=async()=>{
   const button=$('driverSend');
   button.disabled=true;
-
   const ok=await sendRequest(driverCar,$('driverProblem').value);
-
   button.disabled=false;
-
-  if(ok){
-    $('driverProblem').value='';
-    driverCar='';
-    makeCarButtons('driverCars','driver');
-  }
+  if(ok){$('driverProblem').value='';driverCar='';makeCarButtons('driverCars','driver');}
 };
-
 document.querySelectorAll('[data-filter]').forEach(button=>{
   button.onclick=()=>{
     activeFilter=button.dataset.filter;
-
-    document.querySelectorAll('[data-filter]').forEach(x=>{
-      x.classList.toggle('active',x===button);
-    });
-
+    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));
     renderBoss();
   };
 });
-
 $('refreshBtn').onclick=loadRows;
-
 async function logout(){
   await db.auth.signOut();
   rows=[];
   currentUser=null;
   showView('login');
 }
-
 $('bossLogout').onclick=logout;
 $('driverLogout').onclick=logout;
 
-if(!window.supabase){
-  say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету.');
-}else{
-  db=window.supabase.createClient(URL_BASE,KEY);
-  start();
-
-  setInterval(()=>{
-    if(currentUser&&!document.hidden)loadRows();
-  },20000);
-
-  document.addEventListener('visibilitychange',()=>{
-    if(currentUser&&!document.hidden)loadRows();
-  });
-}
-</script>
-
-<!-- Анимация фургона: изолирована от логики приложения -->
-<script>
-(()=>{
+/* Canvas-анимация фургона. Изолирована в IIFE, чтобы не пересекаться с кодом приложения. */
+(function initBreakdownVanAnimation(){
   const canvas=document.getElementById('breakdownVanCanvas');
   if(!canvas)return;
-
   const ctx=canvas.getContext('2d');
   const GROUND_Y=335;
   const STEP=1000/60;
-
   let state={};
-  let active=false;
-  let frameId=null;
+  let rafId=null;
   let lastTime=0;
   let accumulator=0;
+  let active=false;
 
   function resetSimulation(){
-    state={
-      time:0,
-      restartTimer:0,
-      roadOffset:0,
-      speed:7.5,
-      broken:false,
-      stopped:false,
-      vanX:160,
-      vanY:GROUND_Y,
-      vanAngle:0,
-      vanAngularVel:0,
-      rearWheelOffsetX:395,
-      frontWheelOffsetX:92,
-      wheelRadius:34,
-      wheelRotation:0,
-      looseWheel:{
-        x:0,y:0,vx:0,vy:0,
-        angle:0,vAngle:0
-      },
-      sparks:[]
-    };
+    state={time:0,restartTimer:0,roadOffset:0,speed:7.5,broken:false,stopped:false,vanX:160,vanY:GROUND_Y,vanAngle:0,vanAngularVel:0,rearWheelOffsetX:395,frontWheelOffsetX:92,wheelRadius:34,wheelRotation:0,looseWheel:{x:0,y:0,vx:0,vy:0,angle:0,vAngle:0},sparks:[]};
   }
-
   function drawWheel(x,y,radius,angle){
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(angle);
-
-    ctx.beginPath();
-    ctx.arc(0,0,radius,0,Math.PI*2);
-    ctx.fillStyle='#22252a';
-    ctx.fill();
-    ctx.lineWidth=2;
-    ctx.strokeStyle='#111317';
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0,0,radius*0.78,0,Math.PI*2);
-    ctx.strokeStyle='#343942';
-    ctx.lineWidth=1.5;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0,0,radius*0.56,0,Math.PI*2);
-    ctx.fillStyle='#cfd4dc';
-    ctx.fill();
-
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle='#22252a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#111317';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,radius*.78,0,Math.PI*2);ctx.strokeStyle='#343942';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,radius*.56,0,Math.PI*2);ctx.fillStyle='#cfd4dc';ctx.fill();
     ctx.fillStyle='#5c6470';
-
-    for(let i=0;i<8;i++){
-      const a=(i/8)*Math.PI*2;
-      ctx.beginPath();
-      ctx.arc(
-        Math.cos(a)*radius*0.36,
-        Math.sin(a)*radius*0.36,
-        2.6,0,Math.PI*2
-      );
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.arc(0,0,radius*0.2,0,Math.PI*2);
-    ctx.fillStyle='#8b939e';
-    ctx.fill();
-
-    ctx.restore();
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*radius*.36,Math.sin(a)*radius*.36,2.6,0,Math.PI*2);ctx.fill();}
+    ctx.beginPath();ctx.arc(0,0,radius*.2,0,Math.PI*2);ctx.fillStyle='#8b939e';ctx.fill();ctx.restore();
   }
-
   function drawVanBody(){
     ctx.save();
-
     const pivotX=state.vanX+state.rearWheelOffsetX;
     const pivotY=state.vanY-state.wheelRadius;
-
-    ctx.translate(pivotX,pivotY);
-    ctx.rotate(state.vanAngle);
-    ctx.translate(-state.rearWheelOffsetX,state.wheelRadius);
-
-    const jitterY=!state.stopped
-      ?Math.sin(state.time*0.9)*0.8
-      :0;
-
-    ctx.translate(0,jitterY);
-
-    ctx.fillStyle='rgba(0,0,0,0.35)';
-    ctx.fillRect(30,-26,480,10);
-
-    ctx.beginPath();
-    ctx.moveTo(12,-32);
-    ctx.lineTo(12,-68);
-    ctx.quadraticCurveTo(18,-76,72,-98);
-    ctx.lineTo(122,-162);
-    ctx.quadraticCurveTo(138,-176,165,-176);
-    ctx.lineTo(525,-176);
-    ctx.quadraticCurveTo(535,-176,536,-162);
-    ctx.lineTo(536,-32);
-    ctx.lineTo(12,-32);
-    ctx.closePath();
-
-    ctx.fillStyle='#f8f9fa';
-    ctx.fill();
-    ctx.lineWidth=1.5;
-    ctx.strokeStyle='#aeb6bf';
-    ctx.stroke();
-
-    const drawArch=cx=>{
-      ctx.beginPath();
-      ctx.arc(cx,-32,39,Math.PI,0,false);
-      ctx.fillStyle='#1b1f27';
-      ctx.fill();
-      ctx.lineWidth=3;
-      ctx.strokeStyle='#d5d9df';
-      ctx.stroke();
-    };
-
-    drawArch(state.frontWheelOffsetX);
-    drawArch(state.rearWheelOffsetX);
-
-    ctx.beginPath();
-    ctx.moveTo(8,-30);
-    ctx.lineTo(8,-56);
-    ctx.quadraticCurveTo(12,-62,46,-60);
-    ctx.lineTo(54,-44);
-    ctx.lineTo(54,-30);
-    ctx.closePath();
-    ctx.fillStyle='#5c626a';
-    ctx.fill();
-
-    ctx.fillStyle='#5c626a';
-    ctx.fillRect(518,-44,20,14);
-
-    ctx.beginPath();
-    ctx.moveTo(13,-68);
-    ctx.lineTo(44,-68);
-    ctx.lineTo(38,-57);
-    ctx.lineTo(11,-57);
-    ctx.closePath();
-    ctx.fillStyle='#dfe4ea';
-    ctx.fill();
-    ctx.strokeStyle='#9aa1ab';
-    ctx.lineWidth=1;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(82,-98);
-    ctx.lineTo(126,-155);
-    ctx.lineTo(156,-155);
-    ctx.lineTo(156,-98);
-    ctx.closePath();
-
-    const glassGrad=ctx.createLinearGradient(82,-155,156,-98);
-    glassGrad.addColorStop(0,'#cfd6df');
-    glassGrad.addColorStop(1,'#8d96a3');
-
-    ctx.fillStyle=glassGrad;
-    ctx.fill();
-    ctx.lineWidth=2.5;
-    ctx.strokeStyle='#3a3f47';
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(106,-129);
-    ctx.lineTo(106,-98);
-    ctx.strokeStyle='#3a3f47';
-    ctx.lineWidth=2;
-    ctx.stroke();
-
-    ctx.strokeStyle='#c5ccd4';
-    ctx.lineWidth=1.2;
-
-    ctx.beginPath();
-    ctx.moveTo(76,-98);
-    ctx.lineTo(76,-33);
-    ctx.moveTo(76,-98);
-    ctx.lineTo(162,-98);
-    ctx.moveTo(162,-98);
-    ctx.lineTo(162,-33);
-    ctx.stroke();
-
-    ctx.strokeRect(168,-158,118,125);
-    ctx.strokeRect(176,-150,102,50);
-    ctx.strokeRect(298,-150,110,50);
-    ctx.strokeRect(418,-150,106,50);
-
-    ctx.fillStyle='#2d3138';
-    ctx.fillRect(138,-86,16,5);
-    ctx.fillRect(175,-86,16,5);
-    ctx.fillRect(80,-112,10,16);
-
-    ctx.fillStyle='#f39c12';
-    ctx.fillRect(68,-82,8,5);
-
-    const markers=[220,350,470];
-
-    markers.forEach(mx=>{
-      ctx.fillStyle='#f39c12';
-      ctx.fillRect(mx,-43,10,5);
-      ctx.strokeStyle='#b9770e';
-      ctx.lineWidth=0.8;
-      ctx.strokeRect(mx,-43,10,5);
-    });
-
-    // Повторно закрашиваем внутреннюю часть арок,
-    // чтобы линии дверей не проходили через неё.
-    const redrawArch=cx=>{
-      ctx.beginPath();
-      ctx.arc(cx,-32,37.5,Math.PI,0,false);
-      ctx.fillStyle='#1b1f27';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx,-32,39,Math.PI,0,false);
-      ctx.lineWidth=3;
-      ctx.strokeStyle='#d5d9df';
-      ctx.stroke();
-    };
-
-    redrawArch(state.frontWheelOffsetX);
-    redrawArch(state.rearWheelOffsetX);
-
-    ctx.fillStyle='#f1c40f';
-    ctx.fillRect(531,-76,5,10);
-
-    ctx.fillStyle='#e74c3c';
-    ctx.fillRect(531,-66,5,18);
-
+    ctx.translate(pivotX,pivotY);ctx.rotate(state.vanAngle);ctx.translate(-state.rearWheelOffsetX,state.wheelRadius);
+    const jitterY=!state.stopped?Math.sin(state.time*.9)*.8:0;ctx.translate(0,jitterY);
+    ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(30,-26,480,10);
+    ctx.beginPath();ctx.moveTo(12,-32);ctx.lineTo(12,-68);ctx.quadraticCurveTo(18,-76,72,-98);ctx.lineTo(122,-162);ctx.quadraticCurveTo(138,-176,165,-176);ctx.lineTo(525,-176);ctx.quadraticCurveTo(535,-176,536,-162);ctx.lineTo(536,-32);ctx.lineTo(12,-32);ctx.closePath();ctx.fillStyle='#f8f9fa';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#aeb6bf';ctx.stroke();
+    const drawArch=cx=>{ctx.beginPath();ctx.arc(cx,-32,39,Math.PI,0,false);ctx.fillStyle='#1b1f27';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#d5d9df';ctx.stroke();};
+    drawArch(state.frontWheelOffsetX);drawArch(state.rearWheelOffsetX);
+    ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(8,-56);ctx.quadraticCurveTo(12,-62,46,-60);ctx.lineTo(54,-44);ctx.lineTo(54,-30);ctx.closePath();ctx.fillStyle='#5c626a';ctx.fill();
+    ctx.fillStyle='#5c626a';ctx.fillRect(518,-44,20,14);
+    ctx.beginPath();ctx.moveTo(13,-68);ctx.lineTo(44,-68);ctx.lineTo(38,-57);ctx.lineTo(11,-57);ctx.closePath();ctx.fillStyle='#dfe4ea';ctx.fill();ctx.strokeStyle='#9aa1ab';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(82,-98);ctx.lineTo(126,-155);ctx.lineTo(156,-155);ctx.lineTo(156,-98);ctx.closePath();const glassGrad=ctx.createLinearGradient(82,-155,156,-98);glassGrad.addColorStop(0,'#cfd6df');glassGrad.addColorStop(1,'#8d96a3');ctx.fillStyle=glassGrad;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#3a3f47';ctx.stroke();
+    ctx.beginPath();ctx.moveTo(106,-129);ctx.lineTo(106,-98);ctx.strokeStyle='#3a3f47';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='#c5ccd4';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(76,-98);ctx.lineTo(76,-33);ctx.moveTo(76,-98);ctx.lineTo(162,-98);ctx.moveTo(162,-98);ctx.lineTo(162,-33);ctx.stroke();
+    ctx.strokeRect(168,-158,118,125);ctx.strokeRect(176,-150,102,50);ctx.strokeRect(298,-150,110,50);ctx.strokeRect(418,-150,106,50);
+    ctx.fillStyle='#2d3138';ctx.fillRect(138,-86,16,5);ctx.fillRect(175,-86,16,5);ctx.fillRect(80,-112,10,16);
+    ctx.fillStyle='#f39c12';ctx.fillRect(68,-82,8,5);
+    [220,350,470].forEach(mx=>{ctx.fillStyle='#f39c12';ctx.fillRect(mx,-43,10,5);ctx.strokeStyle='#b9770e';ctx.lineWidth=.8;ctx.strokeRect(mx,-43,10,5);});
+    // Повторная отрисовка арок: убирает белые линии кузова из чёрной области.
+    const redrawArch=cx=>{ctx.beginPath();ctx.arc(cx,-32,37.5,Math.PI,0,false);ctx.fillStyle='#1b1f27';ctx.fill();ctx.beginPath();ctx.arc(cx,-32,39,Math.PI,0,false);ctx.lineWidth=3;ctx.strokeStyle='#d5d9df';ctx.stroke();};
+    redrawArch(state.frontWheelOffsetX);redrawArch(state.rearWheelOffsetX);
+    ctx.fillStyle='#f1c40f';ctx.fillRect(531,-76,5,10);ctx.fillStyle='#e74c3c';ctx.fillRect(531,-66,5,18);
     ctx.restore();
   }
-
-  function spawnSparks(x,y,count){
-    for(let i=0;i<count;i++){
-      state.sparks.push({
-        x:x+(Math.random()-0.5)*14,
-        y:y-2,
-        vx:-Math.random()*6-1,
-        vy:-Math.random()*5-1,
-        life:1,
-        decay:0.03+Math.random()*0.04
-      });
-    }
-  }
-
+  function spawnSparks(x,y,count){for(let i=0;i<count;i++)state.sparks.push({x:x+(Math.random()-.5)*14,y:y-2,vx:-Math.random()*6-1,vy:-Math.random()*5-1,life:1,decay:.03+Math.random()*.04});}
   function update(){
     state.time++;
-
-    if(!state.stopped){
-      state.roadOffset=(state.roadOffset+state.speed)%80;
-      state.wheelRotation+=state.speed/state.wheelRadius;
-    }
-
-    // Отрыв колеса ровно после 150 шагов симуляции.
-    // При 60 шагах в секунду это 2,5 секунды.
-    if(!state.broken&&state.time===150){
-      state.broken=true;
-
-      state.looseWheel.x=state.vanX+state.frontWheelOffsetX;
-      state.looseWheel.y=state.vanY-state.wheelRadius;
-      state.looseWheel.vx=state.speed*1.35;
-      state.looseWheel.vy=-3.5;
-      state.looseWheel.vAngle=0.28;
-    }
-
+    if(!state.stopped){state.roadOffset=(state.roadOffset+state.speed)%80;state.wheelRotation+=state.speed/state.wheelRadius;}
+    // 150 фиксированных шагов по 1/60 секунды = ровно 2,5 секунды.
+    if(!state.broken&&state.time===150){state.broken=true;state.looseWheel.x=state.vanX+state.frontWheelOffsetX;state.looseWheel.y=state.vanY-state.wheelRadius;state.looseWheel.vx=state.speed*1.35;state.looseWheel.vy=-3.5;state.looseWheel.vAngle=.28;}
     if(state.broken){
-      const maxAngle=-0.105;
-
-      if(state.vanAngle>maxAngle||state.vanAngularVel!==0){
-        state.vanAngularVel-=0.0042;
-        state.vanAngle+=state.vanAngularVel;
-
-        if(state.vanAngle<=maxAngle){
-          state.vanAngle=maxAngle;
-
-          if(Math.abs(state.vanAngularVel)>0.012){
-            state.vanAngularVel=-state.vanAngularVel*0.35;
-            spawnSparks(state.vanX+35,GROUND_Y,18);
-          }else{
-            state.vanAngularVel=0;
-          }
-        }
-      }
-
-      if(state.speed>0){
-        state.speed=Math.max(0,state.speed-0.065);
-
-        if(
-          state.vanAngle<=maxAngle+0.01&&
-          state.speed>0.6&&
-          Math.random()<0.7
-        ){
-          spawnSparks(state.vanX+32,GROUND_Y,2);
-        }
-      }else{
-        state.stopped=true;
-      }
-
-      const lw=state.looseWheel;
-
-      lw.x+=lw.vx;
-      lw.y+=lw.vy;
-      lw.vy+=0.45;
-      lw.angle+=lw.vAngle;
-
-      if(lw.y>=GROUND_Y-state.wheelRadius){
-        lw.y=GROUND_Y-state.wheelRadius;
-
-        if(Math.abs(lw.vy)>1.2){
-          lw.vy=-lw.vy*0.45;
-        }else{
-          lw.vy=0;
-        }
-
-        lw.vx*=0.992;
-        lw.vAngle=lw.vx/state.wheelRadius;
-      }
+      const maxAngle=-.105;
+      if(state.vanAngle>maxAngle||state.vanAngularVel!==0){state.vanAngularVel-=.0042;state.vanAngle+=state.vanAngularVel;if(state.vanAngle<=maxAngle){state.vanAngle=maxAngle;if(Math.abs(state.vanAngularVel)>.012){state.vanAngularVel=-state.vanAngularVel*.35;spawnSparks(state.vanX+35,GROUND_Y,18);}else state.vanAngularVel=0;}}
+      if(state.speed>0){state.speed=Math.max(0,state.speed-.065);if(state.vanAngle<=maxAngle+.01&&state.speed>.6&&Math.random()<.7)spawnSparks(state.vanX+32,GROUND_Y,2);}else state.stopped=true;
+      const lw=state.looseWheel;lw.x+=lw.vx;lw.y+=lw.vy;lw.vy+=.45;lw.angle+=lw.vAngle;
+      if(lw.y>=GROUND_Y-state.wheelRadius){lw.y=GROUND_Y-state.wheelRadius;if(Math.abs(lw.vy)>1.2)lw.vy=-lw.vy*.45;else lw.vy=0;lw.vx*=.992;lw.vAngle=lw.vx/state.wheelRadius;}
     }
-
-    if(state.stopped){
-      state.restartTimer++;
-
-      if(state.restartTimer>120){
-        resetSimulation();
-      }
-    }
-
-    for(let i=state.sparks.length-1;i>=0;i--){
-      const s=state.sparks[i];
-
-      s.x+=s.vx;
-      s.y+=s.vy;
-      s.vy+=0.25;
-      s.life-=s.decay;
-
-      if(s.life<=0){
-        state.sparks.splice(i,1);
-      }
-    }
+    if(state.stopped){state.restartTimer++;if(state.restartTimer>120)resetSimulation();}
+    for(let i=state.sparks.length-1;i>=0;i--){const s=state.sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=.25;s.life-=s.decay;if(s.life<=0)state.sparks.splice(i,1);}
   }
-
   function draw(){
-    ctx.fillStyle='#12151c';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-
-    ctx.fillStyle='#1e222b';
-    ctx.fillRect(
-      0,
-      GROUND_Y,
-      canvas.width,
-      canvas.height-GROUND_Y
-    );
-
-    ctx.fillStyle='#383f4d';
-    ctx.fillRect(0,GROUND_Y,canvas.width,3);
-
-    ctx.fillStyle='#4b5363';
-
-    for(let x=-state.roadOffset;x<canvas.width;x+=80){
-      ctx.fillRect(x,GROUND_Y+34,42,4);
-    }
-
+    ctx.fillStyle='#12151c';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#1e222b';ctx.fillRect(0,GROUND_Y,canvas.width,canvas.height-GROUND_Y);
+    ctx.fillStyle='#383f4d';ctx.fillRect(0,GROUND_Y,canvas.width,3);
+    ctx.fillStyle='#4b5363';for(let x=-state.roadOffset;x<canvas.width;x+=80)ctx.fillRect(x,GROUND_Y+34,42,4);
     drawVanBody();
-
-    drawWheel(
-      state.vanX+state.rearWheelOffsetX,
-      state.vanY-state.wheelRadius,
-      state.wheelRadius,
-      state.wheelRotation
-    );
-
-    if(!state.broken){
-      drawWheel(
-        state.vanX+state.frontWheelOffsetX,
-        state.vanY-state.wheelRadius,
-        state.wheelRadius,
-        state.wheelRotation
-      );
-    }
-
-    if(state.broken){
-      drawWheel(
-        state.looseWheel.x,
-        state.looseWheel.y,
-        state.wheelRadius,
-        state.looseWheel.angle
-      );
-    }
-
-    state.sparks.forEach(s=>{
-      ctx.save();
-      ctx.globalAlpha=s.life;
-      ctx.fillStyle='#ffad42';
-      ctx.beginPath();
-      ctx.arc(s.x,s.y,3,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-    });
+    drawWheel(state.vanX+state.rearWheelOffsetX,state.vanY-state.wheelRadius,state.wheelRadius,state.wheelRotation);
+    if(!state.broken)drawWheel(state.vanX+state.frontWheelOffsetX,state.vanY-state.wheelRadius,state.wheelRadius,state.wheelRotation);
+    if(state.broken)drawWheel(state.looseWheel.x,state.looseWheel.y,state.wheelRadius,state.looseWheel.angle);
+    state.sparks.forEach(s=>{ctx.save();ctx.globalAlpha=s.life;ctx.fillStyle='#ffad42';ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();ctx.restore();});
   }
-
-  function frame(timestamp){
+  function frame(now){
     if(!active)return;
-
-    if(!lastTime)lastTime=timestamp;
-
-    let delta=timestamp-lastTime;
-    lastTime=timestamp;
-
-    // Не даём симуляции прыгать после долгой паузы.
-    delta=Math.min(delta,100);
-    accumulator+=delta;
-
-    while(accumulator>=STEP){
-      update();
-      accumulator-=STEP;
-    }
-
-    draw();
-    frameId=requestAnimationFrame(frame);
+    if(!lastTime)lastTime=now;
+    const delta=Math.min(now-lastTime,100);lastTime=now;accumulator+=delta;
+    while(accumulator>=STEP){update();accumulator-=STEP;}
+    draw();rafId=requestAnimationFrame(frame);
   }
-
-  function startAnimation(){
-    if(active)return;
-
-    active=true;
-    lastTime=0;
-    accumulator=0;
-    resetSimulation();
-    draw();
-    frameId=requestAnimationFrame(frame);
+  function setActive(value){
+    active=!!value&&!document.hidden;
+    if(active&&rafId===null){lastTime=0;accumulator=0;rafId=requestAnimationFrame(frame);}
+    else if(!active&&rafId!==null){cancelAnimationFrame(rafId);rafId=null;lastTime=0;}
   }
-
-  function stopAnimation(){
-    active=false;
-
-    if(frameId!==null){
-      cancelAnimationFrame(frameId);
-      frameId=null;
-    }
-
-    lastTime=0;
-    accumulator=0;
-  }
-
-  function setActive(enabled){
-    if(enabled&&!document.hidden){
-      startAnimation();
-    }else{
-      stopAnimation();
-    }
-  }
-
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){
-      stopAnimation();
-    }else if(!document.getElementById('driverView').hidden){
-      startAnimation();
-    }
-  });
-
+  document.addEventListener('visibilitychange',()=>setActive(!document.getElementById('driverView').hidden));
+  resetSimulation();draw();
   window.polomkiVanAnimation={setActive};
-
-  resetSimulation();
-  draw();
 })();
-</script>
 
+/* Отдельная анимация ремонта для диспетчерской. Рисование и тайминги механика сохранены. */
+(function initPolomkiRepairAnimation(){
+  const canvas=document.getElementById('bossRepairCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const GROUND_Y=340;
+  const TIME_SCALE=0.5;
+  let lastTime=0,elapsed=0,sighParticles=[],lastSighCycle=-1;
+  let active=false,rafId=null;
+
+  function drawWheel(x,y,radius,angle){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle='#22252a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#111317';ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,radius*.78,0,Math.PI*2);ctx.strokeStyle='#343942';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(0,0,radius*.56,0,Math.PI*2);ctx.fillStyle='#cfd4dc';ctx.fill();ctx.fillStyle='#5c6470';
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*radius*.36,Math.sin(a)*radius*.36,2.6,0,Math.PI*2);ctx.fill();}
+    ctx.beginPath();ctx.arc(0,0,radius*.2,0,Math.PI*2);ctx.fillStyle='#8b939e';ctx.fill();ctx.restore();
+  }
+  function drawRemovedWheel(x,y,radius){
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(x,GROUND_Y,radius*.9,5,0,0,Math.PI*2);ctx.fill();drawWheel(x,y-radius,radius,.35);ctx.restore();
+  }
+  function drawJack(x,groundY,liftHeight){
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x-36,groundY-2,72,5);ctx.fillStyle='#c0392b';ctx.beginPath();ctx.roundRect(x-32,groundY-11,64,7,3);ctx.fill();ctx.fillStyle='#1c1f26';ctx.beginPath();ctx.arc(x-24,groundY-4,4,0,Math.PI*2);ctx.arc(x+24,groundY-4,4,0,Math.PI*2);ctx.fill();
+    const topY=groundY-liftHeight;ctx.strokeStyle='#e74c3c';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+14,groundY-9);ctx.lineTo(x-4,topY+4);ctx.stroke();ctx.fillStyle='#7f8c8d';ctx.fillRect(x-13,topY,18,5);ctx.strokeStyle='#95a5a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+22,groundY-10);ctx.lineTo(x+48,groundY-36);ctx.stroke();ctx.restore();
+  }
+  function drawGarageLamp(x,groundY){
+    ctx.save();ctx.strokeStyle='#374151';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,groundY);ctx.lineTo(x,groundY-135);ctx.lineTo(x+28,groundY-148);ctx.stroke();ctx.fillStyle='#1f2937';ctx.fillRect(x-14,groundY-4,28,4);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.roundRect(x+22,groundY-153,14,10,3);ctx.fill();
+    const grad=ctx.createRadialGradient(x+30,groundY-145,5,x+65,groundY-40,145);grad.addColorStop(0,'rgba(253,224,71,.22)');grad.addColorStop(1,'rgba(253,224,71,0)');ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(x+28,groundY-148);ctx.lineTo(x+160,groundY);ctx.lineTo(x-10,groundY);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  function drawVanOnJack(vanX,vanY){
+    ctx.save();const rearWheelOffsetX=395,frontWheelOffsetX=92,wheelRadius=34;
+    ctx.translate(vanX+rearWheelOffsetX,vanY-wheelRadius);ctx.rotate(.032);ctx.translate(-rearWheelOffsetX,wheelRadius);
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(25,-22,490,9);ctx.beginPath();ctx.moveTo(12,-32);ctx.lineTo(12,-68);ctx.quadraticCurveTo(18,-76,72,-98);ctx.lineTo(122,-162);ctx.quadraticCurveTo(138,-176,165,-176);ctx.lineTo(525,-176);ctx.quadraticCurveTo(535,-176,536,-162);ctx.lineTo(536,-32);ctx.closePath();ctx.fillStyle='#f8f9fa';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#aeb6bf';ctx.stroke();
+    const drawArch=cx=>{ctx.beginPath();ctx.arc(cx,-32,39,Math.PI,0,false);ctx.fillStyle='#1b1f27';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#d5d9df';ctx.stroke();};drawArch(frontWheelOffsetX);drawArch(rearWheelOffsetX);
+    ctx.save();ctx.translate(frontWheelOffsetX,-34);ctx.fillStyle='#4b525c';ctx.fillRect(-5,-34,10,32);ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fillStyle='#8b949e';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#57606a';ctx.stroke();ctx.fillStyle='#6e7681';ctx.beginPath();ctx.roundRect(10,-10,9,20,3);ctx.fill();ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle='#30363d';ctx.fill();ctx.fillStyle='#d0d7de';for(let i=0;i<5;i++){const a=i/5*Math.PI*2;ctx.beginPath();ctx.arc(Math.cos(a)*12,Math.sin(a)*12,1.8,0,Math.PI*2);ctx.fill();}ctx.restore();
+    ctx.beginPath();ctx.moveTo(8,-30);ctx.lineTo(8,-56);ctx.quadraticCurveTo(12,-62,46,-60);ctx.lineTo(54,-44);ctx.lineTo(54,-30);ctx.closePath();ctx.fillStyle='#5c626a';ctx.fill();ctx.fillRect(518,-44,20,14);ctx.beginPath();ctx.moveTo(13,-68);ctx.lineTo(44,-68);ctx.lineTo(38,-57);ctx.lineTo(11,-57);ctx.closePath();ctx.fillStyle='#dfe4ea';ctx.fill();ctx.strokeStyle='#9aa1ab';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(82,-98);ctx.lineTo(126,-155);ctx.lineTo(156,-155);ctx.lineTo(156,-98);ctx.closePath();const glassGrad=ctx.createLinearGradient(82,-155,156,-98);glassGrad.addColorStop(0,'#cfd6df');glassGrad.addColorStop(1,'#8d96a3');ctx.fillStyle=glassGrad;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#3a3f47';ctx.stroke();ctx.beginPath();ctx.moveTo(106,-129);ctx.lineTo(106,-98);ctx.strokeStyle='#3a3f47';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#c5ccd4';ctx.lineWidth=1.2;ctx.strokeRect(76,-98,86,65);ctx.strokeRect(168,-158,118,125);ctx.strokeRect(176,-150,102,50);ctx.strokeRect(298,-150,110,50);ctx.strokeRect(418,-150,106,50);ctx.fillStyle='#2d3138';ctx.fillRect(138,-86,16,5);ctx.fillRect(175,-86,16,5);ctx.fillRect(80,-112,10,16);ctx.fillStyle='#f39c12';ctx.fillRect(68,-82,8,5);
+    [202,326,468].forEach(mx=>{ctx.fillStyle='#f39c12';ctx.fillRect(mx,-43,10,5);ctx.strokeStyle='#b9770e';ctx.lineWidth=.8;ctx.strokeRect(mx,-43,10,5);});ctx.fillStyle='#f1c40f';ctx.fillRect(531,-76,5,10);ctx.fillStyle='#e74c3c';ctx.fillRect(531,-66,5,18);ctx.restore();drawWheel(vanX+rearWheelOffsetX,vanY-wheelRadius,wheelRadius,0);
+  }
+  function drawWrench(x,y,angle){
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle='#b0bac5';ctx.strokeStyle='#48505a';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(-4,-2.5,26,5,2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(23,0,5.5,.45,Math.PI*2-.45);ctx.lineTo(20,-2.2);ctx.lineTo(20,2.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
+  function drawMechanic(baseX,groundY,timeSec){
+    const cycleDuration=4.2,cycleIndex=Math.floor(timeSec/cycleDuration),t=timeSec%cycleDuration;let wipeProgress=0,isWiping=false;
+    if(t>=2.24&&t<2.73){wipeProgress=(t-2.24)/.49;isWiping=true;}else if(t>=2.73&&t<3.71){wipeProgress=1;isWiping=true;}else if(t>=3.71){wipeProgress=1-(t-3.71)/.49;isWiping=true;}
+    const ease=wipeProgress*wipeProgress*(3-2*wipeProgress);
+    if(t>=2.8&&lastSighCycle!==cycleIndex){lastSighCycle=cycleIndex;for(let i=0;i<6;i++)sighParticles.push({x:baseX-8+(Math.random()-.5)*6,y:groundY-82+(Math.random()-.5)*4,vx:-14-Math.random()*10,vy:-6+(Math.random()-.5)*8,size:2.5+Math.random()*2,life:1});}
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(baseX+8,groundY,34,5,0,0,Math.PI*2);ctx.fill();
+    const stoolX=baseX+18,stoolTopY=groundY-38;ctx.strokeStyle='#4b5563';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(stoolX-11,stoolTopY+3);ctx.lineTo(stoolX-15,groundY);ctx.moveTo(stoolX+11,stoolTopY+3);ctx.lineTo(stoolX+15,groundY);ctx.moveTo(stoolX-13,groundY-14);ctx.lineTo(stoolX+13,groundY-14);ctx.stroke();ctx.fillStyle='#374151';ctx.beginPath();ctx.roundRect(stoolX-16,stoolTopY,32,6,3);ctx.fill();
+    const hipX=stoolX-2,hipY=stoolTopY-3,kneeX=baseX-10,kneeY=stoolTopY+2,ankleX=baseX-12,ankleY=groundY-6;
+    ctx.strokeStyle='#1d3557';ctx.lineWidth=11;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(hipX-2,hipY);ctx.lineTo(kneeX-5,kneeY);ctx.lineTo(ankleX-5,ankleY);ctx.stroke();ctx.fillStyle='#16191f';ctx.beginPath();ctx.roundRect(ankleX-16,groundY-7,16,7,3);ctx.fill();ctx.strokeStyle='#2563eb';ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(ankleX,ankleY);ctx.stroke();ctx.fillStyle='#1f242d';ctx.beginPath();ctx.roundRect(ankleX-12,groundY-8,18,8,3);ctx.fill();ctx.fillStyle='#4b5563';ctx.fillRect(ankleX-12,groundY-2,18,2);
+    const workBob=!isWiping?Math.sin(timeSec*10)*1.5:0,leanAngle=-.18+ease*.24;ctx.save();ctx.translate(hipX,hipY);ctx.rotate(leanAngle);ctx.fillStyle='#2563eb';ctx.beginPath();ctx.roundRect(-11,-44+workBob,22,46,9);ctx.fill();ctx.fillStyle='#f1c29b';ctx.fillRect(-4,-50+workBob,8,8);const headX=-1+ease*2,headY=-58+workBob+ease*1.5;ctx.save();ctx.translate(headX,headY);ctx.rotate(ease*.14);ctx.beginPath();ctx.arc(0,0,11.5,0,Math.PI*2);ctx.fillStyle='#f1c29b';ctx.fill();const eyeX=-6+ease*3;ctx.fillStyle='#1f2937';ctx.strokeStyle='#1f2937';ctx.lineWidth=1.6;
+    if(ease>.6){ctx.beginPath();ctx.moveTo(eyeX-2.5,-1);ctx.lineTo(eyeX+2,0);ctx.stroke();ctx.fillStyle='#7f1d1d';ctx.beginPath();ctx.ellipse(eyeX-1,5.5,2.2,1.6,0,0,Math.PI*2);ctx.fill();}else{ctx.beginPath();ctx.arc(eyeX,-1.5,1.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#9a6b4c';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(eyeX-2,5);ctx.lineTo(eyeX+1.5,5);ctx.stroke();}
+    ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(0,-3,12,Math.PI,0,false);ctx.fill();ctx.fillStyle='#991b1b';ctx.beginPath();ctx.moveTo(-11,-3);ctx.lineTo(-21+ease*4,-1);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();ctx.restore();
+    const shoulderX=1,shoulderY=-36+workBob,wrenchOsc=Math.sin(timeSec*10)*.35,workElbowX=-12,workElbowY=-22+workBob,workHandX=-26,workHandY=-27+workBob+Math.sin(timeSec*10)*3,wipeWave=Math.sin(timeSec*16)*2.5*(ease>.8?1:0),wipeElbowX=-15,wipeElbowY=-44+workBob,wipeHandX=-9+wipeWave,wipeHandY=-63+workBob;
+    const elbowX=workElbowX+(wipeElbowX-workElbowX)*ease,elbowY=workElbowY+(wipeElbowY-workElbowY)*ease,handX=workHandX+(wipeHandX-workHandX)*ease,handY=workHandY+(wipeHandY-workHandY)*ease;
+    ctx.strokeStyle='#f1c29b';ctx.lineWidth=7.5;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(elbowX,elbowY);ctx.lineTo(handX,handY);ctx.stroke();const wrenchAngle=(-2.6+wrenchOsc)*(1-ease)+(-.6)*ease;drawWrench(handX,handY,wrenchAngle);ctx.fillStyle='#f1c29b';ctx.beginPath();ctx.arc(handX,handY,4.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.restore();
+  }
+  function drawFrame(timestamp){
+    if(!active)return;if(!lastTime)lastTime=timestamp;const rawDt=Math.min((timestamp-lastTime)/1000,.1);lastTime=timestamp;const dt=rawDt*TIME_SCALE;elapsed+=dt;
+    for(let i=sighParticles.length-1;i>=0;i--){const p=sighParticles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.size+=3.5*dt;p.life-=.75*dt;if(p.life<=0)sighParticles.splice(i,1);}
+    ctx.fillStyle='#12151c';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#1e222b';ctx.fillRect(0,GROUND_Y,canvas.width,canvas.height-GROUND_Y);ctx.fillStyle='#383f4d';ctx.fillRect(0,GROUND_Y,canvas.width,3);ctx.fillStyle='#4b5363';for(let x=20;x<canvas.width;x+=80)ctx.fillRect(x,GROUND_Y+34,42,4);
+    const vanX=160,vanY=GROUND_Y;drawGarageLamp(vanX+20,GROUND_Y);drawJack(vanX+138,GROUND_Y,44);drawVanOnJack(vanX,vanY);drawRemovedWheel(vanX+185,GROUND_Y,34);drawMechanic(vanX+118,GROUND_Y,elapsed);
+    sighParticles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,p.life*.55);ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();ctx.restore();});
+    rafId=requestAnimationFrame(drawFrame);
+  }
+  function setActive(value){
+    const shouldRun=!!value&&!document.hidden;
+    if(shouldRun&&!active){active=true;lastTime=0;elapsed=0;sighParticles=[];lastSighCycle=-1;rafId=requestAnimationFrame(drawFrame);}
+    else if(!shouldRun&&active){active=false;if(rafId!==null)cancelAnimationFrame(rafId);rafId=null;lastTime=0;}
+  }
+  document.addEventListener('visibilitychange',()=>setActive(!document.getElementById('bossView').hidden));
+  // Static initial frame; animation starts only after the boss dashboard is opened.
+  ctx.fillStyle='#12151c';ctx.fillRect(0,0,canvas.width,canvas.height);
+  window.polomkiRepairAnimation={setActive};
+})();
+
+if(!window.supabase){say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету.');}
+else{
+  db=window.supabase.createClient(URL_BASE,KEY);
+  start();
+  setInterval(()=>{if(currentUser&&!document.hidden)loadRows();},20000);
+  document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)loadRows();});
+}
+</script>
 </body>
 </html>
