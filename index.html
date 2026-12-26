@@ -523,7 +523,7 @@ $('coderFrame').srcdoc=CODER_ANIMATION_SOURCE;
   function spawnSparks(x,y,count){for(let i=0;i<count;i++)state.sparks.push({x:x+(Math.random()-.5)*14,y:y-2,vx:-Math.random()*6-1,vy:-Math.random()*5-1,life:1,decay:.03+Math.random()*.04});}
   function update(){
     state.time++;
-    if(!state.stopped){state.roadOffset=(state.roadOffset+state.speed)%80;state.wheelRotation+=state.speed/state.wheelRadius;}
+if(!state.stopped){state.roadOffset=(state.roadOffset-state.speed+80)%80;state.wheelRotation-=state.speed/state.wheelRadius;}
     // 150 фиксированных шагов по 1/60 секунды = ровно 2,5 секунды.
     if(!state.broken&&state.time===150){state.broken=true;state.looseWheel.x=state.vanX+state.frontWheelOffsetX;state.looseWheel.y=state.vanY-state.wheelRadius;state.looseWheel.vx=state.speed*1.35;state.looseWheel.vy=-3.5;state.looseWheel.vAngle=.28;}
     if(state.broken){
