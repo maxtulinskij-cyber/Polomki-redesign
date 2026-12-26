@@ -93,6 +93,17 @@ button{cursor:pointer}
 @media(max-width:560px){.boss-repair-card{padding:8px;margin-bottom:14px}}
 @media(max-width:900px){.columns{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px}.topbar{padding:0 16px}}
 @media(max-width:560px){.topbar{height:58px}.userline{gap:8px}.userline #userEmail{display:none}.main{padding:17px 12px}.pagehead h1{font-size:22px}.stats{gap:8px}.stat{padding:12px}.stat-number{font-size:24px}.stat-label{font-size:11px}.panel-head{padding:13px 12px;flex-wrap:wrap}.request{padding:14px 12px;align-items:flex-start}.request-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.filters{width:100%}.filter{flex:1}.driver-wrap{padding:20px 13px 40px}.van-scene-card{padding:8px;margin-bottom:14px}.van-scene-title{font-size:11px}}
+/* Личный Command Center Макса */
+.max-main{max-width:1450px;margin:0 auto;padding:28px}
+.max-hero{background:linear-gradient(135deg,#101a2b,#211b3d);border:1px solid #34415d;border-radius:18px;padding:18px;margin-bottom:18px;color:#eef3ff}
+.max-hero h1{margin:0 0 6px;font-size:25px}.max-hero p{margin:0;color:#aab7d1;font-size:13px}
+.max-coder{width:100%;height:min(68vh,620px);min-height:390px;border:1px solid #394766;border-radius:14px;background:#0d0b1c;display:block}
+.max-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.max-tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.max-tile h2{font-size:16px;margin:0 0 5px}.max-tile p{font-size:12px;color:var(--muted);margin:0}
+.max-open{background:#2447d8;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:750;white-space:nowrap}
+@media(max-width:650px){.max-main{padding:16px 12px}.max-grid{grid-template-columns:1fr}.max-coder{height:54vh;min-height:330px}.max-tile{padding:14px}}
+
 </style>
 <style>
 :root{color-scheme:light;--bg:#eef3ff;--panel:#fff;--panel2:#f5f7ff;--line:#d5def5;--text:#17213d;--muted:#5d6885;--accent:#ff7a1a;--green:#0f8f62;--red:#d63c4a}
@@ -134,10 +145,28 @@ button{cursor:pointer}
   </form>
 </section>
 
+<section id="maxView" class="shell" hidden>
+  <header class="topbar">
+    <div class="topbrand">POL<span>OMKI</span> / COMMAND CENTER</div>
+    <div class="userline"><span id="maxEmail"></span><button class="ghost" id="maxLogout">Выйти</button></div>
+  </header>
+  <main class="max-main">
+    <section class="max-hero">
+      <h1>Личный Command Center</h1>
+      <p>Твоё рабочее пространство · мониторинг и управление системой «Поломки»</p>
+    </section>
+    <iframe id="coderFrame" class="max-coder" title="Анимация программиста за тремя мониторами" sandbox="allow-scripts" loading="eager"></iframe>
+    <div class="max-grid">
+      <article class="max-tile"><div><h2>Кабинет босса</h2><p>Диспетчерская, заявки, статусы и анимация ремонта.</p></div><button class="max-open" id="openBossView">Открыть</button></article>
+      <article class="max-tile"><div><h2>Кабинет водителя</h2><p>Создание заявок, выбор автомобиля и анимация фургона.</p></div><button class="max-open" id="openDriverView">Открыть</button></article>
+    </div>
+  </main>
+</section>
+
 <section id="bossView" class="shell" hidden>
   <header class="topbar">
     <div class="topbrand">POL<span>OMKI</span> / CONTROL</div>
-    <div class="userline"><span id="userEmail"></span><button class="ghost" id="bossLogout">Выйти</button></div>
+    <div class="userline"><span id="userEmail"></span><button class="ghost" id="maxReturnBoss" hidden>← Command Center</button><button class="ghost" id="bossLogout">Выйти</button></div>
   </header>
   <div class="layout">
     <aside class="sidebar">
@@ -193,7 +222,7 @@ button{cursor:pointer}
   <div class="driver-wrap">
     <div class="driver-head">
       <div><div class="brand">POL<text style="color:white">OMKI</text></div><h1>Кабинет водителя</h1><div class="muted" style="font-size:12px">Сообщение о неисправности</div></div>
-      <button class="ghost" id="driverLogout">Выйти</button>
+      <div style="display:flex;gap:8px"><button class="ghost" id="maxReturnDriver" hidden>← Command Center</button><button class="ghost" id="driverLogout">Выйти</button></div>
     </div>
     <section class="van-scene-card" aria-label="Анимация фургона">
       <div class="van-scene-title"><span>СОСТОЯНИЕ АВТОПАРКА</span><span>Симуляция поломки</span></div>
@@ -218,11 +247,12 @@ button{cursor:pointer}
 <script>
 const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';
 const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';
-const ADMINS=['max@sklad.test','boss@sklad.test'];
+const MAX_EMAIL='max@sklad.test';
+const BOSS_EMAIL='boss@sklad.test';
 const CARS=['ЛТшка','Мерс','Опель','Рено'];
 
 const $=id=>document.getElementById(id);
-let db=null,currentUser=null,isBoss=false;
+let db=null,currentUser=null,isBoss=false,isMax=false;
 let rows=[],bossCar='',driverCar='',activeFilter='all',msgTimer=null;
 
 function say(message){
@@ -258,8 +288,11 @@ function makeCarButtons(containerId,mode){
 }
 function showView(view){
   $('loginView').hidden=view!=='login';
+  $('maxView').hidden=view!=='max';
   $('bossView').hidden=view!=='boss';
   $('driverView').hidden=view!=='driver';
+  $('maxReturnBoss').hidden=!(isMax&&view==='boss');
+  $('maxReturnDriver').hidden=!(isMax&&view==='driver');
   window.polomkiVanAnimation?.setActive(view==='driver');
   window.polomkiRepairAnimation?.setActive(view==='boss');
 }
@@ -368,8 +401,15 @@ async function start(){
   if(error){say(error.message);return;}
   if(!session){currentUser=null;showView('login');return;}
   currentUser=session.user;
-  isBoss=ADMINS.includes((currentUser.email||'').toLowerCase());
-  if(isBoss){
+  const email=(currentUser.email||'').toLowerCase();
+  isMax=email===MAX_EMAIL;
+  isBoss=email===BOSS_EMAIL;
+  if(isMax){
+    $('maxEmail').textContent=currentUser.email||'';
+    makeCarButtons('bossCars','boss');
+    makeCarButtons('driverCars','driver');
+    showView('max');
+  }else if(isBoss){
     $('userEmail').textContent=currentUser.email||'';
     showView('boss');
     makeCarButtons('bossCars','boss');
@@ -415,10 +455,19 @@ async function logout(){
   await db.auth.signOut();
   rows=[];
   currentUser=null;
+  isBoss=false;isMax=false;
   showView('login');
 }
 $('bossLogout').onclick=logout;
 $('driverLogout').onclick=logout;
+
+$('maxLogout').onclick=logout;
+$('openBossView').onclick=()=>{if(isMax)showView('boss');};
+$('openDriverView').onclick=()=>{if(isMax)showView('driver');};
+$('maxReturnBoss').onclick=()=>showView('max');
+$('maxReturnDriver').onclick=()=>showView('max');
+const CODER_ANIMATION_SOURCE="\u003c!doctype html>\n\u003chtml lang=\"ru\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003ctitle>Ночной кодинг\u003c/title>\n\u003cmeta name=\"claude:search\" content=\"Зацикленная анимация: программист в наушниках спиной к зрителю печатает за тремя мониторами с бегущим кодом и каждые три секунды пьёт энергетик.\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n\u003cstyle>\n:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}\nhtml{scroll-padding-top:env(safe-area-inset-top,0px)}\nhtml,body{height:100%;margin:0;background:#0d0b1c;color:#dde;font:14px system-ui,sans-serif}\nbody{display:flex;flex-direction:column}\n.p{padding:12px 16px;display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}\ninput,select,button{accent-color:#9cc9ff;font:inherit;min-width:0;min-height:32px}\nselect,button{background:#221d42;color:#dde;border:0;border-radius:8px}\n.spin{animation:s 1s linear infinite;transform-box:fill-box;transform-origin:center}\n@keyframes s{to{transform:rotate(360deg)}}\n.rain{animation:r .7s linear infinite}@keyframes r{to{transform:translateY(18px)}}\n.tail{animation:w 2s ease-in-out infinite alternate;transform-origin:388px 200px}@keyframes w{to{transform:rotate(30deg)}}\n.err{opacity:0;animation:e 12s infinite}@keyframes e{0%,75%,92%,100%{opacity:0}76%,90%{opacity:1}}\n.off .spin,.off .rain,.off .tail,.off .err{animation-play-state:paused}\nbody>svg{width:100%;flex:1;min-height:0;display:block;--a:#5cf2ff;--b:#e040fb;filter:brightness(.65) contrast(1.15)}\n\u003c/style>\n\u003cstyle>html,body{height:100%;overflow:hidden}body{min-height:0}body>svg{height:100%;width:100%}.p{display:none!important}\u003c/style>\u003c/head>\n\u003cbody>\n\u003csvg viewBox=\"0 60 400 420\" role=\"img\" aria-label=\"Программист за тремя мониторами\">\n\u003cdefs>\u003cradialGradient id=\"g1\">\u003cstop stop-color=\"var(--a)\" stop-opacity=\".45\"/>\u003cstop offset=\"1\" stop-color=\"var(--a)\" stop-opacity=\"0\"/>\u003c/radialGradient>\u003cradialGradient id=\"g2\">\u003cstop stop-color=\"var(--b)\" stop-opacity=\".45\"/>\u003cstop offset=\"1\" stop-color=\"var(--b)\" stop-opacity=\"0\"/>\u003c/radialGradient>\u003c/defs>\n\u003crect width=\"400\" height=\"480\" fill=\"#0d0b1c\"/>\n\u003cg id=\"glow\">\u003cellipse cx=\"100\" cy=\"200\" rx=\"190\" ry=\"160\" fill=\"url(#g1)\"/>\u003cellipse cx=\"310\" cy=\"200\" rx=\"190\" ry=\"160\" fill=\"url(#g2)\"/>\u003c/g>\n\u003cg fill=\"#ffffff0a\" stroke=\"#ffffff14\">\u003crect x=\"100\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003crect x=\"138\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003crect x=\"176\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003crect x=\"236\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003crect x=\"274\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003crect x=\"312\" y=\"68\" width=\"30\" height=\"100\" rx=\"9\"/>\u003c/g>\n\u003csvg x=\"110\" y=\"70\" width=\"220\" height=\"72\" viewBox=\"0 0 220 72\">\u003crect width=\"220\" height=\"72\" fill=\"#152047\"/>\u003ccircle cx=\"185\" cy=\"18\" r=\"9\" fill=\"#eee8c8\"/>\u003cpath d=\"M0 72V40H25V24H52V48H78V18H100V42H132V30H158V52H190V36H220V72Z\" fill=\"#07061a\"/>\u003cpath d=\"M8 50h4M32 34h4M40 48h4M86 28h4M86 42h4M140 40h4M200 48h4\" stroke=\"#ffc247\" stroke-width=\"4\"/>\u003cpath class=\"rain\" d=\"M20-14l-3 9M60-6l-3 9M105-16l-3 9M150-8l-3 9M200-15l-3 9M35 10l-3 9M90 8l-3 9M125 16l-3 9M170 6l-3 9M210 20l-3 9M15 30l-3 9M70 34l-3 9M115 40l-3 9M160 32l-3 9M45 52l-3 9M190 54l-3 9\" stroke=\"#9cc9ff\" opacity=\".6\"/>\u003c/svg>\n\u003cg fill=\"#08060f\" stroke=\"#4a4478\" stroke-width=\"3\">\n\u003crect x=\"8\" y=\"90\" width=\"82\" height=\"180\" rx=\"4\"/>\n\u003crect x=\"96\" y=\"150\" width=\"146\" height=\"100\" rx=\"4\"/>\n\u003crect x=\"248\" y=\"150\" width=\"146\" height=\"100\" rx=\"4\"/>\n\u003c/g>\n\u003cpath d=\"M49 270V310M169 250V310M321 250V310M30 310H68M142 310H196M294 310H348\" stroke=\"#4a4478\" stroke-width=\"6\"/>\n\u003cg id=\"code\">\u003c/g>\n\u003cg class=\"err\">\u003crect x=\"268\" y=\"178\" width=\"72\" height=\"36\" rx=\"5\" fill=\"#d7263d\"/>\u003ctext x=\"304\" y=\"201\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#fff\">ERROR\u003c/text>\u003c/g>\n\u003cg fill=\"var(--b)\">\u003crect x=\"196\" y=\"178\" width=\"5\" height=\"12\"/>\u003crect x=\"204\" y=\"170\" width=\"5\" height=\"20\"/>\u003crect x=\"212\" y=\"162\" width=\"5\" height=\"28\"/>\u003crect x=\"220\" y=\"174\" width=\"5\" height=\"16\"/>\u003crect x=\"228\" y=\"158\" width=\"5\" height=\"32\"/>\u003c/g>\n\u003crect y=\"310\" width=\"400\" height=\"22\" fill=\"#8a5a44\"/>\n\u003crect y=\"332\" width=\"400\" height=\"148\" fill=\"#241c45\"/>\n\u003crect x=\"128\" y=\"303\" width=\"144\" height=\"12\" rx=\"3\" fill=\"#3b3564\"/>\n\u003crect x=\"344\" y=\"206\" width=\"54\" height=\"104\" rx=\"6\" fill=\"#0a0814\" stroke=\"#4a4478\" stroke-width=\"3\"/>\u003cg class=\"spin\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"3\">\u003ccircle cx=\"372\" cy=\"224\" r=\"13\"/>\u003cpath d=\"M372 213V235M361 224H383M364 216L380 232M380 216L364 232\" stroke-width=\"2\"/>\u003c/g>\u003cg class=\"spin\" fill=\"none\" stroke=\"var(--b)\" stroke-width=\"3\">\u003ccircle cx=\"372\" cy=\"255\" r=\"13\"/>\u003cpath d=\"M372 244V266M361 255H383M364 247L380 263M380 247L364 263\" stroke-width=\"2\"/>\u003c/g>\u003cg class=\"spin\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"3\">\u003ccircle cx=\"372\" cy=\"286\" r=\"13\"/>\u003cpath d=\"M372 275V297M361 286H383M364 278L380 294M380 278L364 294\" stroke-width=\"2\"/>\u003c/g>\n\u003cpath d=\"M14 310V190L84 225\" fill=\"none\" stroke=\"#565080\" stroke-width=\"6\" stroke-linejoin=\"round\"/>\u003crect x=\"76\" y=\"218\" width=\"18\" height=\"32\" rx=\"9\" fill=\"#2b2650\" stroke=\"var(--a)\" stroke-width=\"3\"/>\n\u003crect x=\"20\" y=\"321\" width=\"360\" height=\"4\" rx=\"2\" fill=\"var(--b)\"/>\n\u003cg fill=\"#d98b45\">\u003cpath class=\"tail\" d=\"M386 200Q398 204 394 226\" fill=\"none\" stroke=\"#d98b45\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003cellipse cx=\"372\" cy=\"196\" rx=\"19\" ry=\"10\"/>\u003ccircle cx=\"356\" cy=\"194\" r=\"9\"/>\u003cpath d=\"M348 190L349 180L356 186ZM358 186L365 181L364 191Z\"/>\u003cpath d=\"M350 195h5M359 195h5\" stroke=\"#000\"/>\u003c/g>\n\u003cg fill=\"none\" stroke=\"#3f7cac\" stroke-width=\"24\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n\u003cpath id=\"al\"/>\u003cpath id=\"ar\"/>\n\u003c/g>\n\u003cg id=\"hl\">\u003ccircle r=\"11\" fill=\"#e8b08c\"/>\u003c/g>\n\u003cg id=\"can\">\n\u003crect x=\"-12\" y=\"-22\" width=\"24\" height=\"44\" rx=\"5\" fill=\"#000\" stroke=\"#8a86a8\" stroke-width=\"2\"/>\n\u003crect x=\"-12\" y=\"-22\" width=\"24\" height=\"6\" rx=\"3\" fill=\"#cfd3e6\"/>\n\u003cpath d=\"M3-10L-6 3H0L-3 14L7 0H1Z\" fill=\"#fff\" stroke=\"var(--b)\" stroke-width=\"1.5\"/>\n\u003c/g>\n\u003ccircle id=\"hr\" r=\"11\" fill=\"#e8b08c\"/>\n\u003cg id=\"body\">\u003cpath d=\"M135 400Q135 295 200 295T265 400Z\" fill=\"#3f7cac\"/>\n\u003crect x=\"140\" y=\"345\" width=\"120\" height=\"115\" rx=\"26\" fill=\"#100c22\" stroke=\"#e0457b\" stroke-width=\"4\"/>\n\u003c/g>\u003cpath d=\"M200 460V480\" stroke=\"#100c22\" stroke-width=\"16\"/>\n\u003cg id=\"head\">\n\u003crect x=\"188\" y=\"276\" width=\"24\" height=\"24\" fill=\"#e8b08c\"/>\n\u003ccircle cx=\"200\" cy=\"255\" r=\"35\" fill=\"#4b2e25\"/>\n\u003cpath d=\"M162 255Q162 208 200 208T238 255\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"8\"/>\n\u003cg fill=\"var(--a)\">\u003crect x=\"153\" y=\"240\" width=\"18\" height=\"34\" rx=\"8\"/>\u003crect x=\"229\" y=\"240\" width=\"18\" height=\"34\" rx=\"8\"/>\u003c/g>\n\u003c/g>\n\u003c/svg>\n\u003cdiv class=\"p\" hidden>\u003clabel for=\"sp\">Скорость печати\u003c/label>\u003cinput id=\"sp\" type=\"range\" min=\"0\" max=\"100\" value=\"65\">\n\u003clabel for=\"br\">Подсветка\u003c/label>\u003cinput id=\"br\" type=\"range\" min=\"0\" max=\"100\" value=\"80\">\n\u003clabel for=\"pal\">Палитра RGB\u003c/label>\u003cselect id=\"pal\">\u003coption value=\"#5cf2ff,#e040fb\">Неон\u003c/option>\u003coption value=\"#8dff9a,#00bfa5\">Матрица\u003c/option>\u003coption value=\"#ffc247,#ff4f6d\">Закат\u003c/option>\u003c/select>\n\u003cbutton id=\"pp\" style=\"grid-column:1/-1\">Пауза\u003c/button>\u003c/div>\n\u003cscript>\nconst $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';\nconst cols=['#5cf2ff','#ff4fa3','#ffc247','#8dff9a','#c3b7ff'];\nconst screens=[[14,96,70,168,21],[102,156,134,88,11],[254,156,134,88,11]].map(([x,y,w,h,n])=>{\n const lines=Array.from({length:n},(_,i)=>{const r=document.createElementNS(NS,'rect');r.setAttribute('y',y+i*8);r.setAttribute('height',3);$('code').append(r);return r});\n const s={x,w,lines,data:[]};\n s.make=()=>{const ind=(Math.random()*3|0)*8;return{ind,len:12+Math.random()*(w-ind-16),c:cols[Math.random()*5|0]}};\n s.data=lines.map(s.make);return s;\n});\nfunction draw(s){s.lines.forEach((r,i)=>{const d=s.data[i];r.setAttribute('x',s.x+d.ind);r.setAttribute('width',d.len);r.setAttribute('fill',d.c)})}\nscreens.forEach(draw);\nlet paused=false,clock=0,prev=null,next=0;\n$('br').oninput=e=>$('glow').setAttribute('opacity',e.target.value/80);\n$('pal').onchange=e=>{const [a,b]=e.target.value.split(','),st=document.querySelector('svg').style;st.setProperty('--a',a);st.setProperty('--b',b)};\n$('pp').onclick=e=>{paused=!paused;document.body.classList.toggle('off',paused);e.target.textContent=paused?'Продолжить':'Пауза'};\nconst KB=[248,307],CAN=[320,288],MOUTH=[240,258];\nconst keys=[[0,KB],[1.3,KB],[1.65,CAN],[2.05,MOUTH],[2.5,MOUTH],[2.8,CAN],[3,KB]];\nconst ease=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;\nfunction frame(now){\n if(prev!==null&&!paused)clock+=now-prev;prev=now;\n const ms=clock,t=ms/1000%3,v=$('sp').value/65;\n if(v&&ms>next){next=ms+180/v;const s=screens[Math.random()*3|0];s.data.shift();s.data.push(s.make());draw(s)}\n let i=0;while(t>keys[i+1][0])i++;\n const [t0,a]=keys[i],[t1,b]=keys[i+1],k=ease((t-t0)/(t1-t0));\n let x=mix(a[0],b[0],k),y=mix(a[1],b[1],k);\n const tap=p=>Math.max(0,Math.sin(ms*v/55+p))*(v?6:0);\n if(t\u003c1.3)y-=tap(2);\n const lx=152,ly=305-tap(0);\n $('al').setAttribute('d',`M160 345L108 368L${lx} ${ly}`);\n $('ar').setAttribute('d',`M240 345L${mix(292,x+28,.5)} ${mix(368,y+55,.4)}L${x} ${y}`);\n $('hl').setAttribute('transform',`translate(${lx} ${ly})`);\n $('hr').setAttribute('cx',x);$('hr').setAttribute('cy',y);\n const held=t>=1.65&&t\u003c2.8,sip=t>=1.65&&t\u003c2.8?Math.max(0,1-Math.abs(t-2.27)/.5):0;\n $('can').setAttribute('transform',held?`translate(${x} ${y-10}) rotate(${-65*sip})`:`translate(${CAN[0]} ${CAN[1]})`);\n $('head').setAttribute('transform',`translate(0 ${6*sip}) rotate(${8*sip} 200 290)`);\n $('body').setAttribute('transform',`translate(0 ${6*sip})`);\n requestAnimationFrame(frame);\n}\nrequestAnimationFrame(frame);\n\u003c/script>\n\u003c/body>\n\u003c/html>\n";
+$('coderFrame').srcdoc=CODER_ANIMATION_SOURCE;
 
 /* Canvas-анимация фургона. Изолирована в IIFE, чтобы не пересекаться с кодом приложения. */
 (function initBreakdownVanAnimation(){
