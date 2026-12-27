@@ -14,6 +14,9 @@ button,input,textarea{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 #msg{position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:#263542;color:white;box-shadow:0 8px 30px #0006}
+#connectionStatus{position:fixed;z-index:19;right:12px;bottom:12px;max-width:calc(100% - 24px);padding:7px 11px;border:1px solid var(--line);border-radius:9px;background:#17232d;color:#aebbc5;font-size:12px;box-shadow:0 5px 20px #0005;pointer-events:none}
+#connectionStatus.online{color:#7de0b4;border-color:#286b50}
+#connectionStatus.offline,#connectionStatus.error{color:#ff9b95;border-color:#80413e}
 .login-wrap{min-height:100dvh;display:grid;place-items:center;padding:20px}
 .login-card{width:min(100%,390px);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
 .brand{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:800}
@@ -133,6 +136,7 @@ button{cursor:pointer}
 </head>
 <body>
 <div id="msg" hidden role="status"></div>
+<div id="connectionStatus" class="checking" role="status" aria-live="polite">● Проверка соединения…</div>
 
 <section id="loginView" class="login-wrap">
   <form class="login-card" id="loginForm">
@@ -187,7 +191,7 @@ button{cursor:pointer}
         <div class="stat"><div class="stat-label">Всего заявок</div><div class="stat-number" id="allCount">—</div></div>
       </div>
       <section class="boss-repair-card" aria-label="Анимация ремонта фургона">
-        <div class="boss-repair-title">РЕМОНТ АВТОПАРКА · МЕХАНИК УСТРАНЯЕТ НЕИСПРАВНОСТЬ</div>
+        <div class="boss-repair-title">РЕМОНТ АВТОПАРКА</div>
         <canvas id="bossRepairCanvas" width="960" height="420"></canvas>
       </section>
       <div class="columns">
@@ -225,7 +229,7 @@ button{cursor:pointer}
       <div style="display:flex;gap:8px"><button class="ghost" id="maxReturnDriver" hidden>← Command Center</button><button class="ghost" id="driverLogout">Выйти</button></div>
     </div>
     <section class="van-scene-card" aria-label="Анимация фургона">
-      <div class="van-scene-title"><span>СОСТОЯНИЕ АВТОПАРКА</span><span>Симуляция поломки</span></div>
+      <div class="van-scene-title"><span>СОСТОЯНИЕ АВТОПАРКА</span></div>
       <canvas id="breakdownVanCanvas" width="960" height="420"></canvas>
     </section>
     <section class="driver-card">
@@ -254,13 +258,45 @@ const CARS=['ЛТшка','Мерс','Опель','Рено'];
 const $=id=>document.getElementById(id);
 let db=null,currentUser=null,isBoss=false,isMax=false;
 let rows=[],bossCar='',driverCar='',activeFilter='all',msgTimer=null;
+let rowsLoading=false,requestSending=false,connectionState='checking';
 
 function say(message){
   const box=$('msg');
   box.textContent=message;
   box.hidden=false;
   clearTimeout(msgTimer);
-  msgTimer=setTimeout(()=>box.hidden=true,3500);
+  msgTimer=setTimeout(()=>box.hidden=true,4500);
+}
+function setConnection(state,message){
+  connectionState=state;
+  const box=$('connectionStatus');
+  if(!box)return;
+  box.className=state;
+  box.textContent=message;
+}
+function networkError(error){
+  const message=String(error?.message||error||'Неизвестная ошибка');
+  return !navigator.onLine || error?.name==='TypeError' ||
+    /failed to fetch|network|fetch failed|load failed|offline|разрыв соединения|сеть недоступна/i.test(message);
+}
+function showBackendError(prefix,error){
+  if(networkError(error)){
+    if(!navigator.onLine){
+      setConnection('offline','● Нет интернета');
+      say('Нет подключения к интернету. Действие не выполнено.');
+    }else{
+      setConnection('error','● Сервер не отвечает');
+      say(prefix+': не удалось связаться с сервером. Проверь подключение и повтори попытку.');
+    }
+  }else{
+    setConnection('error','● Ошибка сервера');
+    say(prefix+': '+(error?.message||String(error)));
+  }
+}
+function setBusy(button,busy,busyText,normalText){
+  if(!button)return;
+  button.disabled=busy;
+  if(busyText)button.textContent=busy?busyText:normalText;
 }
 function node(tag,text,className){
   const el=document.createElement(tag);
@@ -297,13 +333,31 @@ function showView(view){
   window.polomkiRepairAnimation?.setActive(view==='boss');
 }
 async function loadRows(){
-  if(!db||!currentUser)return;
-  const {data,error}=await db.from('polomki')
-    .select('*').order('done').order('id',{ascending:false}).limit(100);
-  if(error){say('Ошибка загрузки: '+error.message);return}
-  rows=data||[];
-  renderBoss();
-  renderDriver();
+  if(!db||!currentUser||rowsLoading)return false;
+  if(!navigator.onLine){
+    setConnection('offline','● Нет интернета · данные сохранены');
+    return false;
+  }
+  rowsLoading=true;
+  const refresh=$('refreshBtn');
+  if(refresh)refresh.disabled=true;
+  try{
+    const {data,error}=await db.from('polomki')
+      .select('*').order('done').order('id',{ascending:false}).limit(100);
+    if(error)throw error;
+    rows=data||[];
+    renderBoss();
+    renderDriver();
+    setConnection('online','● Интернет и сервер доступны');
+    return true;
+  }catch(error){
+    showBackendError('Ошибка загрузки заявок',error);
+    // Старые данные намеренно оставляем на экране, пока сервер недоступен.
+    return false;
+  }finally{
+    rowsLoading=false;
+    if(refresh)refresh.disabled=false;
+  }
 }
 function renderBoss(){
   const open=rows.filter(x=>!x.done).length;
@@ -353,23 +407,32 @@ function renderBoss(){
 }
 async function setDeleted(item,deleted){
   if(!item.done){say('В корзину можно отправить только выполненную заявку');return;}
-  const {error}=await db.from('polomki').update({deleted}).eq('id',item.id);
-  if(error){say('Ошибка: '+error.message);return;}
-  say(deleted?'Заявка перемещена в корзину':'Заявка восстановлена');
-  await loadRows();
+  if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Изменение не сохранено.');return;}
+  try{
+    const {error}=await db.from('polomki').update({deleted}).eq('id',item.id);
+    if(error)throw error;
+    say(deleted?'Заявка перемещена в корзину':'Заявка восстановлена');
+    await loadRows();
+  }catch(error){showBackendError('Не удалось изменить корзину',error);}
 }
 async function deleteForever(item){
   if(!confirm('Удалить заявку навсегда? Восстановить её будет нельзя.'))return;
-  const {error}=await db.from('polomki').delete().eq('id',item.id);
-  if(error){say('Ошибка удаления: '+error.message);return;}
-  say('Заявка удалена навсегда');
-  await loadRows();
+  if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Удаление не выполнено.');return;}
+  try{
+    const {error}=await db.from('polomki').delete().eq('id',item.id);
+    if(error)throw error;
+    say('Заявка удалена навсегда');
+    await loadRows();
+  }catch(error){showBackendError('Ошибка удаления',error);}
 }
 async function changeStatus(item){
-  const {error}=await db.from('polomki').update({done:!item.done}).eq('id',item.id);
-  if(error){say('Не удалось изменить статус: '+error.message);return;}
-  say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
-  await loadRows();
+  if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Статус не изменён.');return;}
+  try{
+    const {error}=await db.from('polomki').update({done:!item.done}).eq('id',item.id);
+    if(error)throw error;
+    say(item.done?'Заявка возвращена в работу':'Заявка закрыта');
+    await loadRows();
+  }catch(error){showBackendError('Не удалось изменить статус',error);}
 }
 function renderDriver(){
   const list=$('driverRecent');
@@ -388,59 +451,86 @@ function renderDriver(){
   });
 }
 async function sendRequest(car,problem){
+  if(requestSending)return false;
   if(!car){say('Сначала выбери автомобиль');return false;}
   if(!problem.trim()){say('Напиши, что случилось');return false;}
-  const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
-  if(error){say('Не удалось отправить: '+error.message);return false;}
-  say('Заявка отправлена');
-  await loadRows();
-  return true;
+  if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Заявка не отправлена.');return false;}
+  requestSending=true;
+  const bossButton=$('bossAdd'),driverButton=$('driverSend');
+  const bossText=bossButton?.textContent,driverText=driverButton?.textContent;
+  if(bossButton)bossButton.disabled=true;
+  if(driverButton)driverButton.disabled=true;
+  if(bossButton&&bossButton.offsetParent!==null)bossButton.textContent='Отправляем…';
+  if(driverButton&&driverButton.offsetParent!==null)driverButton.textContent='Отправляем…';
+  try{
+    const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
+    if(error)throw error;
+    say('Заявка отправлена');
+    await loadRows();
+    return true;
+  }catch(error){
+    showBackendError('Не удалось отправить заявку',error);
+    return false;
+  }finally{
+    requestSending=false;
+    if(bossButton){bossButton.disabled=false;bossButton.textContent=bossText||'Создать заявку';}
+    if(driverButton){driverButton.disabled=false;driverButton.textContent=driverText||'Отправить заявку';}
+  }
 }
 async function start(){
-  const {data:{session},error}=await db.auth.getSession();
-  if(error){say(error.message);return;}
-  if(!session){currentUser=null;showView('login');return;}
-  currentUser=session.user;
-  const email=(currentUser.email||'').toLowerCase();
-  isMax=email===MAX_EMAIL;
-  isBoss=email===BOSS_EMAIL;
-  if(isMax){
-    $('maxEmail').textContent=currentUser.email||'';
-    makeCarButtons('bossCars','boss');
-    makeCarButtons('driverCars','driver');
-    showView('max');
-  }else if(isBoss){
-    $('userEmail').textContent=currentUser.email||'';
-    showView('boss');
-    makeCarButtons('bossCars','boss');
-  }else{
-    showView('driver');
-    makeCarButtons('driverCars','driver');
+  if(!db)return;
+  if(!navigator.onLine){
+    setConnection('offline','● Нет интернета');
+    say('Нет подключения к интернету. Авторизация и загрузка данных недоступны.');
+    return;
   }
-  await loadRows();
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    const session=data?.session;
+    if(!session){currentUser=null;showView('login');return;}
+    currentUser=session.user;
+    const email=(currentUser.email||'').toLowerCase();
+    isMax=email===MAX_EMAIL;
+    isBoss=email===BOSS_EMAIL;
+    if(isMax){
+      $('maxEmail').textContent=currentUser.email||'';
+      makeCarButtons('bossCars','boss');
+      makeCarButtons('driverCars','driver');
+      showView('max');
+    }else if(isBoss){
+      $('userEmail').textContent=currentUser.email||'';
+      showView('boss');
+      makeCarButtons('bossCars','boss');
+    }else{
+      showView('driver');
+      makeCarButtons('driverCars','driver');
+    }
+    await loadRows();
+  }catch(error){
+    showBackendError('Ошибка запуска системы',error);
+  }
 }
 
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
-  const button=e.submitter;
-  button.disabled=true;
-  button.textContent='Входим…';
-  const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  button.disabled=false;
-  button.textContent='Войти в систему';
-  if(error){say('Ошибка входа: '+error.message);return;}
-  $('password').value='';
-  await start();
+  const button=e.submitter||$('loginForm').querySelector('button[type="submit"]');
+  if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Не удалось войти.');return;}
+  setBusy(button,true,'Входим…','Войти в систему');
+  try{
+    const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error)throw error;
+    $('password').value='';
+    await start();
+  }catch(error){showBackendError('Ошибка входа',error);}
+  finally{setBusy(button,false,'Входим…','Войти в систему');}
 };
 $('bossAdd').onclick=async()=>{
   const ok=await sendRequest(bossCar,$('bossProblem').value);
   if(ok){$('bossProblem').value='';bossCar='';makeCarButtons('bossCars','boss');}
 };
 $('driverSend').onclick=async()=>{
-  const button=$('driverSend');
-  button.disabled=true;
   const ok=await sendRequest(driverCar,$('driverProblem').value);
-  button.disabled=false;
   if(ok){$('driverProblem').value='';driverCar='';makeCarButtons('driverCars','driver');}
 };
 document.querySelectorAll('[data-filter]').forEach(button=>{
@@ -452,11 +542,15 @@ document.querySelectorAll('[data-filter]').forEach(button=>{
 });
 $('refreshBtn').onclick=loadRows;
 async function logout(){
-  await db.auth.signOut();
-  rows=[];
-  currentUser=null;
-  isBoss=false;isMax=false;
-  showView('login');
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    rows=[];
+    currentUser=null;
+    isBoss=false;isMax=false;
+    showView('login');
+    setConnection(navigator.onLine?'online':'offline',navigator.onLine?'● Интернет доступен':'● Нет интернета');
+  }catch(error){showBackendError('Не удалось выйти из системы',error);}
 }
 $('bossLogout').onclick=logout;
 $('driverLogout').onclick=logout;
@@ -641,12 +735,31 @@ if(!state.stopped){state.roadOffset=(state.roadOffset-state.speed+80)%80;state.w
   window.polomkiRepairAnimation={setActive};
 })();
 
-if(!window.supabase){say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету.');}
-else{
+window.addEventListener('offline',()=>{
+  setConnection('offline','● Нет интернета · показываем последние данные');
+  say('Соединение с интернетом потеряно. Последние загруженные заявки сохранены на экране.');
+});
+window.addEventListener('online',()=>{
+  setConnection('checking','● Интернет восстановлен · проверяем сервер…');
+  say('Интернет восстановлен. Обновляем данные…');
+  if(currentUser)loadRows();
+  else start();
+});
+
+if(!window.supabase){
+  setConnection('error','● Библиотека Supabase не загружена');
+  say('Не удалось загрузить библиотеку Supabase. Проверь подключение к интернету и обнови страницу.');
+}else{
   db=window.supabase.createClient(URL_BASE,KEY);
-  start();
-  setInterval(()=>{if(currentUser&&!document.hidden)loadRows();},20000);
-  document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden)loadRows();});
+  if(navigator.onLine){
+    setConnection('checking','● Проверяем доступность сервера…');
+    start();
+  }else{
+    setConnection('offline','● Нет интернета');
+    say('Нет подключения к интернету. После восстановления соединения система попробует подключиться автоматически.');
+  }
+  setInterval(()=>{if(currentUser&&!document.hidden&&navigator.onLine)loadRows();},20000);
+  document.addEventListener('visibilitychange',()=>{if(currentUser&&!document.hidden&&navigator.onLine)loadRows();});
 }
 </script>
 </body>
