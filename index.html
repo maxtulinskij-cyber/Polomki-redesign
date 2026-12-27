@@ -80,6 +80,18 @@ button{cursor:pointer}
 .driver-card label{display:block;color:var(--muted);font-size:12px;margin:14px 0 6px}
 .driver-car-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .driver-car-grid .car-btn{padding:15px 8px;font-weight:700}
+.driver-vehicle-list{display:grid;grid-template-columns:1fr;gap:12px}
+.driver-vehicle{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px}
+.driver-vehicle-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.driver-vehicle-head strong{font-size:16px}
+.driver-vehicle textarea{width:100%;min-height:92px;resize:vertical}
+.photo-input{display:block;width:100%;margin-top:9px;color:var(--muted);font-size:12px}
+.photo-hint{font-size:11px;color:var(--muted);margin-top:5px}
+.photo-preview{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.photo-preview img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.request-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.request-photos a{display:block}
+.request-photos img{width:86px;height:86px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .driver-card textarea{min-height:125px;resize:vertical}
 .recent-item{padding:13px 0;border-bottom:1px solid var(--line)}
 .recent-item:last-child{border:0}
@@ -234,11 +246,7 @@ button{cursor:pointer}
     </section>
     <section class="driver-card">
       <h2>Новая заявка</h2>
-      <label>1. Выбери автомобиль</label>
-      <div class="driver-car-grid" id="driverCars"></div>
-      <label for="driverProblem">2. Что случилось?</label>
-      <textarea class="field" id="driverProblem" maxlength="300" placeholder="Напиши, что сломалось или требует внимания…"></textarea>
-      <button class="primary full" id="driverSend">Отправить заявку</button>
+      <div class="driver-vehicle-list" id="driverVehicleList"></div>
     </section>
     <section class="driver-card">
       <h2>Мои последние заявки</h2>
@@ -253,11 +261,13 @@ const URL_BASE='https://gaitsyqizitppstlnweu.supabase.co';
 const KEY='sb_publishable_Qu-Bx5YhRjpnZAhDkHvlQA_YWPwxFnL';
 const MAX_EMAIL='max@sklad.test';
 const BOSS_EMAIL='boss@sklad.test';
-const CARS=['ЛТшка','Мерс','Опель','Рено'];
+const CARS=['Volkswagen LT','Mercedes','Renault','Opel'];
+const LEGACY_CARS={'ЛТшка':'Volkswagen LT','ЛТ':'Volkswagen LT','Мерс':'Mercedes','Рено':'Renault','Опель':'Opel'};
+const PHOTO_BUCKET='polomki-photos';
 
 const $=id=>document.getElementById(id);
 let db=null,currentUser=null,isBoss=false,isMax=false;
-let rows=[],bossCar='',driverCar='',activeFilter='all',msgTimer=null;
+let rows=[],bossCar='',activeFilter='all',msgTimer=null;
 let rowsLoading=false,requestSending=false,connectionState='checking';
 
 function say(message){
@@ -304,6 +314,26 @@ function node(tag,text,className){
   if(className)el.className=className;
   return el;
 }
+function displayCar(value){return LEGACY_CARS[value]||value||'Автомобиль';}
+function splitProblem(value){
+  const text=String(value||'');
+  const match=text.match(/\n\nФото:\n([\s\S]*)$/);
+  if(!match)return {text,photos:[]};
+  return {text:text.slice(0,match.index),photos:match[1].split('\n').map(x=>x.trim()).filter(x=>/^https:\/\//i.test(x))};
+}
+function appendProblemContent(container,value,compact=false){
+  const parsed=splitProblem(value);
+  container.append(node('div',parsed.text||'Без описания',compact?'recent-text':'request-problem'));
+  if(parsed.photos.length){
+    const gallery=node('div','','request-photos');
+    parsed.photos.forEach(url=>{
+      const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+      const img=document.createElement('img');img.src=url;img.alt='Фото неисправности';img.loading='lazy';
+      link.append(img);gallery.append(link);
+    });
+    container.append(gallery);
+  }
+}
 function formatDate(value){
   if(!value)return '';
   return new Date(value).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -316,10 +346,37 @@ function makeCarButtons(containerId,mode){
     b.type='button';
     b.onclick=()=>{
       if(mode==='boss')bossCar=car;
-      else driverCar=car;
       [...box.children].forEach(x=>x.classList.toggle('selected',x===b));
     };
     box.append(b);
+  });
+}
+function makeDriverVehicleCards(){
+  const list=$('driverVehicleList');
+  if(!list)return;
+  list.replaceChildren();
+  CARS.forEach((car,index)=>{
+    const card=node('section','','driver-vehicle');
+    const head=node('div','','driver-vehicle-head');
+    head.append(node('strong',car));
+    const badge=node('span','Заявка по машине','muted');badge.style.fontSize='11px';head.append(badge);
+    const label=node('label','Описание проблемы');
+    const problem=document.createElement('textarea');problem.className='field';problem.maxLength=300;problem.placeholder='Опиши, что случилось с '+car+'…';
+    const photoLabel=node('label','Фотографии (до 4, максимум 5 МБ каждая)');
+    const photo=document.createElement('input');photo.type='file';photo.accept='image/*';photo.multiple=true;photo.className='photo-input';
+    const preview=node('div','','photo-preview');
+    photo.addEventListener('change',()=>{
+      preview.replaceChildren();
+      [...photo.files].slice(0,4).forEach(file=>{if(!file.type.startsWith('image/'))return;const img=document.createElement('img');img.alt='Предпросмотр фото';img.src=URL.createObjectURL(file);preview.append(img);});
+      if(photo.files.length>4)say('Можно прикрепить максимум 4 фотографии');
+    });
+    const send=node('button','Отправить заявку','primary full');send.type='button';
+    send.addEventListener('click',async()=>{
+      const ok=await sendRequest(car,problem.value,[...photo.files].slice(0,4));
+      if(ok){problem.value='';photo.value='';preview.replaceChildren();}
+    });
+    card.append(head,label,problem,photoLabel,photo,preview,send);
+    list.append(card);
   });
 }
 function showView(view){
@@ -375,8 +432,8 @@ function renderBoss(){
   filtered.forEach(item=>{
     const row=node('div','','request');
     const info=node('div','','request-main');
-    info.append(node('div',item.car||'Автомобиль','request-car'));
-    info.append(node('div',item.problem||'Без описания','request-problem'));
+    info.append(node('div',displayCar(item.car),'request-car'));
+    appendProblemContent(info,item.problem);
     info.append(node('div',formatDate(item.created_at),'request-date'));
     const actions=node('div','','request-actions');
     if(activeFilter==='trash'){
@@ -442,18 +499,21 @@ function renderDriver(){
   visible.slice(0,8).forEach(item=>{
     const wrap=node('div','','recent-item');
     const top=node('div','','recent-top');
-    top.append(node('span',item.car||'Автомобиль'));
+    top.append(node('span',displayCar(item.car)));
     top.append(node('span',item.done?'✓ Готово':'● Ожидает','status'+(item.done?' done':'')));
     wrap.append(top);
-    wrap.append(node('div',item.problem||'','recent-text'));
+    appendProblemContent(wrap,item.problem,true);
     wrap.append(node('div',formatDate(item.created_at),'recent-date'));
     list.append(wrap);
   });
 }
-async function sendRequest(car,problem){
+async function sendRequest(car,problem,photoFiles=[]){
   if(requestSending)return false;
   if(!car){say('Сначала выбери автомобиль');return false;}
   if(!problem.trim()){say('Напиши, что случилось');return false;}
+  if(photoFiles.length>4){say('Можно прикрепить максимум 4 фотографии');return false;}
+  if(photoFiles.some(file=>!file.type.startsWith('image/'))){say('Можно прикреплять только изображения');return false;}
+  if(photoFiles.some(file=>file.size>5*1024*1024)){say('Размер каждой фотографии не должен превышать 5 МБ');return false;}
   if(!navigator.onLine){setConnection('offline','● Нет интернета');say('Нет интернета. Заявка не отправлена.');return false;}
   requestSending=true;
   const bossButton=$('bossAdd'),driverButton=$('driverSend');
@@ -463,7 +523,21 @@ async function sendRequest(car,problem){
   if(bossButton&&bossButton.offsetParent!==null)bossButton.textContent='Отправляем…';
   if(driverButton&&driverButton.offsetParent!==null)driverButton.textContent='Отправляем…';
   try{
-    const {error}=await db.from('polomki').insert({car,problem:problem.trim()});
+    let finalProblem=problem.trim();
+    if(photoFiles.length){
+      const photoUrls=[];
+      for(let i=0;i<photoFiles.length;i++){
+        const file=photoFiles[i];
+        const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+        const path=`${Date.now()}-${Math.random().toString(36).slice(2)}-${i}.${ext}`;
+        const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+        if(uploadError)throw new Error('Не удалось загрузить фото. Проверь хранилище Supabase: '+uploadError.message);
+        const {data}=db.storage.from(PHOTO_BUCKET).getPublicUrl(path);
+        if(data?.publicUrl)photoUrls.push(data.publicUrl);
+      }
+      if(photoUrls.length)finalProblem+='\n\nФото:\n'+photoUrls.join('\n');
+    }
+    const {error}=await db.from('polomki').insert({car,problem:finalProblem});
     if(error)throw error;
     say('Заявка отправлена');
     await loadRows();
@@ -496,7 +570,7 @@ async function start(){
     if(isMax){
       $('maxEmail').textContent=currentUser.email||'';
       makeCarButtons('bossCars','boss');
-      makeCarButtons('driverCars','driver');
+      makeDriverVehicleCards();
       showView('max');
     }else if(isBoss){
       $('userEmail').textContent=currentUser.email||'';
@@ -504,7 +578,7 @@ async function start(){
       makeCarButtons('bossCars','boss');
     }else{
       showView('driver');
-      makeCarButtons('driverCars','driver');
+      makeDriverVehicleCards();
     }
     await loadRows();
   }catch(error){
@@ -528,10 +602,6 @@ $('loginForm').onsubmit=async e=>{
 $('bossAdd').onclick=async()=>{
   const ok=await sendRequest(bossCar,$('bossProblem').value);
   if(ok){$('bossProblem').value='';bossCar='';makeCarButtons('bossCars','boss');}
-};
-$('driverSend').onclick=async()=>{
-  const ok=await sendRequest(driverCar,$('driverProblem').value);
-  if(ok){$('driverProblem').value='';driverCar='';makeCarButtons('driverCars','driver');}
 };
 document.querySelectorAll('[data-filter]').forEach(button=>{
   button.onclick=()=>{
